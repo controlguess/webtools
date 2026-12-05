@@ -684,11 +684,3064 @@
 </div>
 
 <script>
-/*__GAME_DATA__*/
-/*__GAME_LIB__*/
-</script>
-<script>
-/*__APP__*/
+
+const SWORD_CATALOG = [
+  {
+    tier: 1, name: "Rusty Dagger", rarity: "Scrap", chance: 95, sellValue: 12, power: 12,
+    bladeColor: "#71717a", edgeColor: "#a1a1aa", hiltColor: "#52525b", gemColor: "#3f3f46",
+    glow: "rgba(161, 161, 170, 0.18)", bladeStyle: "dagger", guardStyle: "simple", pommelStyle: "round", rune: false
+  },
+  {
+    tier: 2, name: "Iron Shortsword", rarity: "Common", chance: 90, sellValue: 26, power: 28,
+    bladeColor: "#9ca3af", edgeColor: "#e5e7eb", hiltColor: "#78350f", gemColor: "#9ca3af",
+    glow: "rgba(209, 213, 219, 0.24)", bladeStyle: "straight", guardStyle: "cross", pommelStyle: "round", rune: false
+  },
+  {
+    tier: 3, name: "Bronze Gladius", rarity: "Common", chance: 85, sellValue: 52, power: 60,
+    bladeColor: "#d97706", edgeColor: "#fcd34d", hiltColor: "#7c2d12", gemColor: "#f59e0b",
+    glow: "rgba(245, 158, 11, 0.28)", bladeStyle: "gladius", guardStyle: "oval", pommelStyle: "orb", rune: false
+  },
+  {
+    tier: 4, name: "Steel Broadsword", rarity: "Uncommon", chance: 80, sellValue: 105, power: 130,
+    bladeColor: "#cbd5e1", edgeColor: "#f8fafc", hiltColor: "#1e3a8a", gemColor: "#38bdf8",
+    glow: "rgba(148, 163, 184, 0.32)", bladeStyle: "broad", guardStyle: "winged", pommelStyle: "diamond", rune: false
+  },
+  {
+    tier: 5, name: "Knight's Claymore", rarity: "Uncommon", chance: 75, sellValue: 210, power: 280,
+    bladeColor: "#94a3b8", edgeColor: "#ffffff", hiltColor: "#991b1b", gemColor: "#ef4444",
+    glow: "rgba(226, 232, 240, 0.35)", bladeStyle: "claymore", guardStyle: "slanted", pommelStyle: "crest", rune: true
+  },
+  {
+    tier: 6, name: "Silver Rapier", rarity: "Fine", chance: 70, sellValue: 410, power: 580,
+    bladeColor: "#e2e8f0", edgeColor: "#ffffff", hiltColor: "#0f766e", gemColor: "#2dd4bf",
+    glow: "rgba(45, 212, 191, 0.35)", bladeStyle: "rapier", guardStyle: "swept", pommelStyle: "orb", rune: false
+  },
+  {
+    tier: 7, name: "Viking Ulfberht", rarity: "Fine", chance: 65, sellValue: 780, power: 1200,
+    bladeColor: "#64748b", edgeColor: "#e2e8f0", hiltColor: "#713f12", gemColor: "#38bdf8",
+    glow: "rgba(56, 189, 248, 0.38)", bladeStyle: "broad", guardStyle: "curved", pommelStyle: "trilobe", rune: true
+  },
+  {
+    tier: 8, name: "Damascus Scimitar", rarity: "Rare", chance: 60, sellValue: 1450, power: 2450,
+    bladeColor: "#475569", edgeColor: "#cbd5e1", hiltColor: "#b45309", gemColor: "#fbbf24",
+    glow: "rgba(251, 191, 36, 0.38)", bladeStyle: "scimitar", guardStyle: "curved", pommelStyle: "hook", rune: true
+  },
+  {
+    tier: 9, name: "Golden Falchion", rarity: "Rare", chance: 55, sellValue: 2650, power: 4900,
+    bladeColor: "#f59e0b", edgeColor: "#fef08a", hiltColor: "#7f1d1d", gemColor: "#dc2626",
+    glow: "rgba(245, 158, 11, 0.45)", bladeStyle: "falchion", guardStyle: "winged", pommelStyle: "crest", rune: true
+  },
+  {
+    tier: 10, name: "Obsidian Katana", rarity: "Epic", chance: 50, sellValue: 4800, power: 9800,
+    bladeColor: "#1e1b4b", edgeColor: "#a855f7", hiltColor: "#09090b", gemColor: "#c084fc",
+    glow: "rgba(168, 85, 247, 0.48)", bladeStyle: "katana", guardStyle: "tsuba", pommelStyle: "cap", rune: true
+  },
+  {
+    tier: 11, name: "Emerald Serpent", rarity: "Epic", chance: 46, sellValue: 8600, power: 19500,
+    bladeColor: "#059669", edgeColor: "#6ee7b7", hiltColor: "#064e3b", gemColor: "#34d399",
+    glow: "rgba(16, 185, 129, 0.5)", bladeStyle: "flamberge", guardStyle: "serpent", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 12, name: "Sapphire Frostbrand", rarity: "Epic", chance: 42, sellValue: 15200, power: 38000,
+    bladeColor: "#0284c7", edgeColor: "#bae6fd", hiltColor: "#1e3a8a", gemColor: "#38bdf8",
+    glow: "rgba(56, 189, 248, 0.55)", bladeStyle: "crystal", guardStyle: "winged", pommelStyle: "diamond", rune: true
+  },
+  {
+    tier: 13, name: "Ruby Flameberge", rarity: "Legendary", chance: 38, sellValue: 26800, power: 75000,
+    bladeColor: "#dc2626", edgeColor: "#fca5a5", hiltColor: "#450a0a", gemColor: "#fb923c",
+    glow: "rgba(239, 68, 68, 0.58)", bladeStyle: "flamberge", guardStyle: "horns", pommelStyle: "crest", rune: true
+  },
+  {
+    tier: 14, name: "Amethyst Void Sabre", rarity: "Legendary", chance: 34, sellValue: 46500, power: 148000,
+    bladeColor: "#7e22ce", edgeColor: "#e9d5ff", hiltColor: "#2e1065", gemColor: "#f472b6",
+    glow: "rgba(192, 132, 252, 0.6)", bladeStyle: "scimitar", guardStyle: "swept", pommelStyle: "diamond", rune: true
+  },
+  {
+    tier: 15, name: "Dragonbone Greatsword", rarity: "Legendary", chance: 30, sellValue: 80000, power: 290000,
+    bladeColor: "#e7e5e4", edgeColor: "#f97316", hiltColor: "#44403c", gemColor: "#ea580c",
+    glow: "rgba(249, 115, 22, 0.62)", bladeStyle: "dragon", guardStyle: "horns", pommelStyle: "trilobe", rune: true
+  },
+  {
+    tier: 16, name: "Sunfire Excalibur", rarity: "Mythic", chance: 27, sellValue: 138000, power: 570000,
+    bladeColor: "#fbbf24", edgeColor: "#ffffff", hiltColor: "#1d4ed8", gemColor: "#38bdf8",
+    glow: "rgba(251, 191, 36, 0.68)", bladeStyle: "claymore", guardStyle: "winged", pommelStyle: "crest", rune: true
+  },
+  {
+    tier: 17, name: "Moonlight Greatsword", rarity: "Mythic", chance: 24, sellValue: 235000, power: 1120000,
+    bladeColor: "#2dd4bf", edgeColor: "#ccfbf1", hiltColor: "#115e59", gemColor: "#a5f3fc",
+    glow: "rgba(45, 212, 191, 0.72)", bladeStyle: "crystal", guardStyle: "curved", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 18, name: "Thunderlord's Edge", rarity: "Mythic", chance: 21, sellValue: 400000, power: 2200000,
+    bladeColor: "#3b82f6", edgeColor: "#fef08a", hiltColor: "#1e1b4b", gemColor: "#facc15",
+    glow: "rgba(250, 204, 21, 0.75)", bladeStyle: "lightning", guardStyle: "horns", pommelStyle: "diamond", rune: true
+  },
+  {
+    tier: 19, name: "Abyssal Demon Blade", rarity: "Divine", chance: 18, sellValue: 680000, power: 4300000,
+    bladeColor: "#991b1b", edgeColor: "#f43f5e", hiltColor: "#09090b", gemColor: "#fbbf24",
+    glow: "rgba(244, 63, 94, 0.8)", bladeStyle: "dragon", guardStyle: "serpent", pommelStyle: "crest", rune: true
+  },
+  {
+    tier: 20, name: "Astral Infinity Sovereign", rarity: "Celestial", chance: 15, sellValue: 1250000, power: 8500000,
+    bladeColor: "#ec4899", edgeColor: "#ffffff", hiltColor: "#312e81", gemColor: "#38bdf8",
+    glow: "rgba(168, 85, 247, 0.9)", bladeStyle: "celestial", guardStyle: "winged", pommelStyle: "crest", rune: true
+  },
+  {
+    tier: 21, name: "Bog-Iron Shiv", rarity: "Scrap", chance: 19, sellValue: 2000000, power: 15000000,
+    bladeColor: "#71717a", edgeColor: "#a1a1aa", hiltColor: "#3f3f46", gemColor: "#52525b",
+    glow: "rgba(113, 113, 122, 0.45)", bladeStyle: "straight", guardStyle: "winged", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 22, name: "Tanner's Blade", rarity: "Scrap", chance: 19, sellValue: 2310000, power: 15850000,
+    bladeColor: "#8b5a2b", edgeColor: "#d6a355", hiltColor: "#4a2f1a", gemColor: "#3f3f46",
+    glow: "rgba(139, 90, 43, 0.46)", bladeStyle: "broad", guardStyle: "serpent", pommelStyle: "trilobe", rune: true
+  },
+  {
+    tier: 23, name: "Militia Falchion", rarity: "Common", chance: 19, sellValue: 2680000, power: 16800000,
+    bladeColor: "#9ca3af", edgeColor: "#e5e7eb", hiltColor: "#78350f", gemColor: "#9ca3af",
+    glow: "rgba(156, 163, 175, 0.46)", bladeStyle: "claymore", guardStyle: "slanted", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 24, name: "Quarry Cleaver", rarity: "Common", chance: 19, sellValue: 3100000, power: 17750000,
+    bladeColor: "#a8a29e", edgeColor: "#e7e5e4", hiltColor: "#44403c", gemColor: "#78716c",
+    glow: "rgba(168, 162, 158, 0.47)", bladeStyle: "rapier", guardStyle: "horns", pommelStyle: "trilobe", rune: true
+  },
+  {
+    tier: 25, name: "Ashwood Sabre", rarity: "Common", chance: 19, sellValue: 3580000, power: 18750000,
+    bladeColor: "#6b7280", edgeColor: "#d1d5db", hiltColor: "#1f2937", gemColor: "#475569",
+    glow: "rgba(107, 114, 128, 0.48)", bladeStyle: "scimitar", guardStyle: "swept", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 26, name: "Salt-Iron Cutlass", rarity: "Common", chance: 19, sellValue: 4140000, power: 19850000,
+    bladeColor: "#7dd3fc", edgeColor: "#e0f2fe", hiltColor: "#0c4a6e", gemColor: "#0284c7",
+    glow: "rgba(125, 211, 252, 0.48)", bladeStyle: "falchion", guardStyle: "simple", pommelStyle: "trilobe", rune: true
+  },
+  {
+    tier: 27, name: "Watchman's Sabre", rarity: "Common", chance: 19, sellValue: 4790000, power: 21000000,
+    bladeColor: "#94a3b8", edgeColor: "#f8fafc", hiltColor: "#334155", gemColor: "#64748b",
+    glow: "rgba(148, 163, 184, 0.49)", bladeStyle: "katana", guardStyle: "curved", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 28, name: "Borderland Estoc", rarity: "Uncommon", chance: 19, sellValue: 5550000, power: 22200000,
+    bladeColor: "#5b7c99", edgeColor: "#cfe4f7", hiltColor: "#1e293b", gemColor: "#38bdf8",
+    glow: "rgba(91, 124, 153, 0.49)", bladeStyle: "flamberge", guardStyle: "oval", pommelStyle: "trilobe", rune: true
+  },
+  {
+    tier: 29, name: "Grave-Iron Longsword", rarity: "Uncommon", chance: 19, sellValue: 6420000, power: 23450000,
+    bladeColor: "#9ca3af", edgeColor: "#f1f5f9", hiltColor: "#1c1917", gemColor: "#a1a1aa",
+    glow: "rgba(156, 163, 175, 0.50)", bladeStyle: "crystal", guardStyle: "tsuba", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 30, name: "Warden's Greatsword", rarity: "Uncommon", chance: 19, sellValue: 7420000, power: 24850000,
+    bladeColor: "#64748b", edgeColor: "#e2e8f0", hiltColor: "#0f172a", gemColor: "#3b82f6",
+    glow: "rgba(100, 116, 139, 0.51)", bladeStyle: "dragon", guardStyle: "winged", pommelStyle: "trilobe", rune: true
+  },
+  {
+    tier: 31, name: "Frostbitten Arming Sword", rarity: "Uncommon", chance: 19, sellValue: 8590000, power: 26250000,
+    bladeColor: "#60a5fa", edgeColor: "#dbeafe", hiltColor: "#1e40af", gemColor: "#93c5fd",
+    glow: "rgba(96, 165, 250, 0.51)", bladeStyle: "lightning", guardStyle: "serpent", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 32, name: "Storm-Caller Kris", rarity: "Uncommon", chance: 19, sellValue: 9940000, power: 27750000,
+    bladeColor: "#38bdf8", edgeColor: "#e0f2fe", hiltColor: "#0c4a6e", gemColor: "#67e8f9",
+    glow: "rgba(56, 189, 248, 0.52)", bladeStyle: "celestial", guardStyle: "slanted", pommelStyle: "trilobe", rune: true
+  },
+  {
+    tier: 33, name: "Gilded Talwar", rarity: "Fine", chance: 19, sellValue: 11500000, power: 29350000,
+    bladeColor: "#f59e0b", edgeColor: "#fef08a", hiltColor: "#7f1d1d", gemColor: "#dc2626",
+    glow: "rgba(245, 158, 11, 0.53)", bladeStyle: "straight", guardStyle: "horns", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 34, name: "Mercenary Estoc", rarity: "Fine", chance: 19, sellValue: 13300000, power: 31050000,
+    bladeColor: "#a3a3a3", edgeColor: "#f5f5f5", hiltColor: "#404040", gemColor: "#94a3b8",
+    glow: "rgba(163, 163, 163, 0.53)", bladeStyle: "broad", guardStyle: "swept", pommelStyle: "trilobe", rune: true
+  },
+  {
+    tier: 35, name: "Ivory Khopesh", rarity: "Fine", chance: 19, sellValue: 15390000, power: 32850000,
+    bladeColor: "#f5f5f4", edgeColor: "#ffffff", hiltColor: "#78350f", gemColor: "#facc15",
+    glow: "rgba(245, 245, 244, 0.54)", bladeStyle: "claymore", guardStyle: "simple", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 36, name: "Rose-Gold Salamanca", rarity: "Fine", chance: 19, sellValue: 17800000, power: 34750000,
+    bladeColor: "#fbbf24", edgeColor: "#fde68a", hiltColor: "#9f1239", gemColor: "#fb7185",
+    glow: "rgba(251, 191, 36, 0.54)", bladeStyle: "rapier", guardStyle: "curved", pommelStyle: "trilobe", rune: true
+  },
+  {
+    tier: 37, name: "Runic Zweihander", rarity: "Fine", chance: 19, sellValue: 20590000, power: 36750000,
+    bladeColor: "#7c3aed", edgeColor: "#ddd6fe", hiltColor: "#312e81", gemColor: "#a78bfa",
+    glow: "rgba(124, 58, 237, 0.55)", bladeStyle: "scimitar", guardStyle: "oval", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 38, name: "Sky-Iron Jian", rarity: "Rare", chance: 19, sellValue: 23820000, power: 38850000,
+    bladeColor: "#93c5fd", edgeColor: "#f0f9ff", hiltColor: "#1e3a8a", gemColor: "#60a5fa",
+    glow: "rgba(147, 197, 253, 0.56)", bladeStyle: "falchion", guardStyle: "tsuba", pommelStyle: "trilobe", rune: true
+  },
+  {
+    tier: 39, name: "Bogfire Machete", rarity: "Rare", chance: 19, sellValue: 27560000, power: 41100000,
+    bladeColor: "#65a30d", edgeColor: "#bef264", hiltColor: "#14532d", gemColor: "#84cc16",
+    glow: "rgba(101, 163, 13, 0.56)", bladeStyle: "katana", guardStyle: "winged", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 40, name: "Castellan's Broadblade", rarity: "Rare", chance: 19, sellValue: 31880000, power: 43450000,
+    bladeColor: "#78716c", edgeColor: "#d6d3d1", hiltColor: "#292524", gemColor: "#a8a29e",
+    glow: "rgba(120, 113, 108, 0.57)", bladeStyle: "flamberge", guardStyle: "serpent", pommelStyle: "trilobe", rune: true
+  },
+  {
+    tier: 41, name: "Venom-Glass Shard", rarity: "Rare", chance: 19, sellValue: 36890000, power: 45950000,
+    bladeColor: "#22d3ee", edgeColor: "#cffafe", hiltColor: "#0e7490", gemColor: "#38bdf8",
+    glow: "rgba(34, 211, 238, 0.58)", bladeStyle: "crystal", guardStyle: "slanted", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 42, name: "Halcyon Warblade", rarity: "Rare", chance: 20, sellValue: 42670000, power: 48600000,
+    bladeColor: "#facc15", edgeColor: "#fef9c3", hiltColor: "#78350f", gemColor: "#f59e0b",
+    glow: "rgba(250, 204, 21, 0.58)", bladeStyle: "dragon", guardStyle: "horns", pommelStyle: "trilobe", rune: true
+  },
+  {
+    tier: 43, name: "Sundered Falchion", rarity: "Epic", chance: 21, sellValue: 49370000, power: 51400000,
+    bladeColor: "#dc2626", edgeColor: "#fca5a5", hiltColor: "#450a0a", gemColor: "#fb923c",
+    glow: "rgba(220, 38, 38, 0.59)", bladeStyle: "lightning", guardStyle: "swept", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 44, name: "Tempest Naginata", rarity: "Epic", chance: 22, sellValue: 57110000, power: 54350000,
+    bladeColor: "#0ea5e9", edgeColor: "#bae6fd", hiltColor: "#0c4a6e", gemColor: "#22d3ee",
+    glow: "rgba(14, 165, 233, 0.60)", bladeStyle: "celestial", guardStyle: "simple", pommelStyle: "trilobe", rune: true
+  },
+  {
+    tier: 45, name: "Bone-Choir Claymore", rarity: "Epic", chance: 23, sellValue: 66070000, power: 57500000,
+    bladeColor: "#e7e5e4", edgeColor: "#ffffff", hiltColor: "#44403c", gemColor: "#a8a29e",
+    glow: "rgba(231, 229, 228, 0.60)", bladeStyle: "straight", guardStyle: "curved", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 46, name: "Glacier Tear Sabre", rarity: "Epic", chance: 24, sellValue: 76440000, power: 60800000,
+    bladeColor: "#7dd3fc", edgeColor: "#e0f2fe", hiltColor: "#075985", gemColor: "#38bdf8",
+    glow: "rgba(125, 211, 252, 0.61)", bladeStyle: "broad", guardStyle: "oval", pommelStyle: "trilobe", rune: true
+  },
+  {
+    tier: 47, name: "Emberforge Longsword", rarity: "Epic", chance: 25, sellValue: 88430000, power: 64300000,
+    bladeColor: "#ea580c", edgeColor: "#fdba74", hiltColor: "#7c2d12", gemColor: "#f59e0b",
+    glow: "rgba(234, 88, 12, 0.61)", bladeStyle: "claymore", guardStyle: "tsuba", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 48, name: "Luminous Odachi", rarity: "Epic", chance: 26, sellValue: 102300000, power: 68000000,
+    bladeColor: "#a78bfa", edgeColor: "#ede9fe", hiltColor: "#4c1d95", gemColor: "#c4b5fd",
+    glow: "rgba(167, 139, 250, 0.62)", bladeStyle: "rapier", guardStyle: "winged", pommelStyle: "trilobe", rune: true
+  },
+  {
+    tier: 49, name: "Crescent Warden", rarity: "Legendary", chance: 27, sellValue: 118350000, power: 71950000,
+    bladeColor: "#f472b6", edgeColor: "#fbcfe8", hiltColor: "#831843", gemColor: "#fb7185",
+    glow: "rgba(244, 114, 182, 0.63)", bladeStyle: "scimitar", guardStyle: "serpent", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 50, name: "Onyx Requiem", rarity: "Legendary", chance: 29, sellValue: 136920000, power: 76050000,
+    bladeColor: "#10b981", edgeColor: "#a7f3d0", hiltColor: "#064e3b", gemColor: "#34d399",
+    glow: "rgba(16, 185, 129, 0.63)", bladeStyle: "falchion", guardStyle: "slanted", pommelStyle: "trilobe", rune: true
+  },
+  {
+    tier: 51, name: "Verdant Reaper", rarity: "Legendary", chance: 30, sellValue: 158400000, power: 80450000,
+    bladeColor: "#facc15", edgeColor: "#fef08a", hiltColor: "#713f12", gemColor: "#38bdf8",
+    glow: "rgba(250, 204, 21, 0.64)", bladeStyle: "katana", guardStyle: "horns", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 52, name: "Thundercrack Dao", rarity: "Legendary", chance: 31, sellValue: 183250000, power: 85100000,
+    bladeColor: "#e11d48", edgeColor: "#fda4af", hiltColor: "#4c0519", gemColor: "#fb7185",
+    glow: "rgba(225, 29, 72, 0.65)", bladeStyle: "flamberge", guardStyle: "swept", pommelStyle: "trilobe", rune: true
+  },
+  {
+    tier: 53, name: "Sanguine Talon", rarity: "Legendary", chance: 32, sellValue: 212010000, power: 90000000,
+    bladeColor: "#5eead4", edgeColor: "#ccfbf1", hiltColor: "#134e4a", gemColor: "#a5f3fc",
+    glow: "rgba(94, 234, 212, 0.65)", bladeStyle: "crystal", guardStyle: "simple", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 54, name: "Aurora Bastard Sword", rarity: "Legendary", chance: 33, sellValue: 245270000, power: 95150000,
+    bladeColor: "#818cf8", edgeColor: "#e0e7ff", hiltColor: "#312e81", gemColor: "#c7d2fe",
+    glow: "rgba(129, 140, 248, 0.66)", bladeStyle: "dragon", guardStyle: "curved", pommelStyle: "trilobe", rune: true
+  },
+  {
+    tier: 55, name: "Runebound Aegis Edge", rarity: "Mythic", chance: 34, sellValue: 283750000, power: 100650000,
+    bladeColor: "#38bdf8", edgeColor: "#e0f2fe", hiltColor: "#0f172a", gemColor: "#22d3ee",
+    glow: "rgba(56, 189, 248, 0.67)", bladeStyle: "lightning", guardStyle: "oval", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 56, name: "Stormvault Greatsword", rarity: "Mythic", chance: 36, sellValue: 328260000, power: 106450000,
+    bladeColor: "#a855f7", edgeColor: "#e9d5ff", hiltColor: "#2e1065", gemColor: "#f472b6",
+    glow: "rgba(168, 85, 247, 0.67)", bladeStyle: "celestial", guardStyle: "tsuba", pommelStyle: "trilobe", rune: true
+  },
+  {
+    tier: 57, name: "Aetherfang", rarity: "Mythic", chance: 37, sellValue: 379760000, power: 112550000,
+    bladeColor: "#2dd4bf", edgeColor: "#ccfbf1", hiltColor: "#115e59", gemColor: "#67e8f9",
+    glow: "rgba(45, 212, 191, 0.68)", bladeStyle: "straight", guardStyle: "winged", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 58, name: "Nebula Khopesh", rarity: "Mythic", chance: 38, sellValue: 439340000, power: 119050000,
+    bladeColor: "#c084fc", edgeColor: "#f3e8ff", hiltColor: "#3b0764", gemColor: "#e879f9",
+    glow: "rgba(192, 132, 252, 0.68)", bladeStyle: "broad", guardStyle: "serpent", pommelStyle: "trilobe", rune: true
+  },
+  {
+    tier: 59, name: "Dreadstar Halberd", rarity: "Mythic", chance: 39, sellValue: 508270000, power: 125900000,
+    bladeColor: "#fb923c", edgeColor: "#fed7aa", hiltColor: "#431407", gemColor: "#fbbf24",
+    glow: "rgba(251, 146, 60, 0.69)", bladeStyle: "claymore", guardStyle: "slanted", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 60, name: "Radiant Judgment", rarity: "Mythic", chance: 41, sellValue: 588010000, power: 133150000,
+    bladeColor: "#fbbf24", edgeColor: "#fffbeb", hiltColor: "#1e1b4b", gemColor: "#fde047",
+    glow: "rgba(251, 191, 36, 0.70)", bladeStyle: "rapier", guardStyle: "horns", pommelStyle: "trilobe", rune: true
+  },
+  {
+    tier: 61, name: "Voidlit Claymore", rarity: "Divine", chance: 42, sellValue: 680260000, power: 140800000,
+    bladeColor: "#312e81", edgeColor: "#818cf8", hiltColor: "#09090b", gemColor: "#a5b4fc",
+    glow: "rgba(49, 46, 129, 0.70)", bladeStyle: "scimitar", guardStyle: "swept", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 62, name: "Seraphic Dawnblade", rarity: "Divine", chance: 43, sellValue: 786990000, power: 148950000,
+    bladeColor: "#fef08a", edgeColor: "#fefce8", hiltColor: "#78350f", gemColor: "#fbbf24",
+    glow: "rgba(254, 240, 138, 0.71)", bladeStyle: "falchion", guardStyle: "simple", pommelStyle: "trilobe", rune: true
+  },
+  {
+    tier: 63, name: "Nihil Sabre", rarity: "Divine", chance: 44, sellValue: 910450000, power: 157500000,
+    bladeColor: "#27272a", edgeColor: "#71717a", hiltColor: "#09090b", gemColor: "#a1a1aa",
+    glow: "rgba(39, 39, 42, 0.72)", bladeStyle: "katana", guardStyle: "curved", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 64, name: "Eclipse Verdict", rarity: "Divine", chance: 46, sellValue: 1053290000, power: 166550000,
+    bladeColor: "#1e1b4b", edgeColor: "#4338ca", hiltColor: "#020617", gemColor: "#6366f1",
+    glow: "rgba(30, 27, 75, 0.72)", bladeStyle: "flamberge", guardStyle: "oval", pommelStyle: "trilobe", rune: true
+  },
+  {
+    tier: 65, name: "Astral Lament", rarity: "Divine", chance: 47, sellValue: 1218540000, power: 176150000,
+    bladeColor: "#c2410c", edgeColor: "#fdba74", hiltColor: "#450a0a", gemColor: "#f97316",
+    glow: "rgba(194, 65, 12, 0.73)", bladeStyle: "crystal", guardStyle: "tsuba", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 66, name: "Throne of Cinders", rarity: "Celestial", chance: 48, sellValue: 1409710000, power: 186300000,
+    bladeColor: "#0284c7", edgeColor: "#7dd3fc", hiltColor: "#082f49", gemColor: "#38bdf8",
+    glow: "rgba(2, 132, 199, 0.73)", bladeStyle: "dragon", guardStyle: "winged", pommelStyle: "trilobe", rune: true
+  },
+  {
+    tier: 67, name: "Worldspine Greatsword", rarity: "Celestial", chance: 50, sellValue: 1630880000, power: 197050000,
+    bladeColor: "#d4d4d8", edgeColor: "#fafafa", hiltColor: "#18181b", gemColor: "#e4e4e7",
+    glow: "rgba(212, 212, 216, 0.74)", bladeStyle: "lightning", guardStyle: "serpent", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 68, name: "Starforged Excalibur", rarity: "Celestial", chance: 51, sellValue: 1886750000, power: 208400000,
+    bladeColor: "#f43f5e", edgeColor: "#fecdd3", hiltColor: "#4c0519", gemColor: "#fb7185",
+    glow: "rgba(244, 63, 94, 0.75)", bladeStyle: "celestial", guardStyle: "slanted", pommelStyle: "trilobe", rune: true
+  },
+  {
+    tier: 69, name: "Hollow Crown Edge", rarity: "Celestial", chance: 52, sellValue: 2182750000, power: 220400000,
+    bladeColor: "#a3e635", edgeColor: "#ecfccb", hiltColor: "#1a2e05", gemColor: "#bef264",
+    glow: "rgba(163, 230, 53, 0.75)", bladeStyle: "straight", guardStyle: "horns", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 70, name: "Final Ember", rarity: "Celestial", chance: 54, sellValue: 2525200000, power: 233050000,
+    bladeColor: "#f59e0b", edgeColor: "#fde68a", hiltColor: "#7c2d12", gemColor: "#fbbf24",
+    glow: "rgba(245, 158, 11, 0.76)", bladeStyle: "broad", guardStyle: "swept", pommelStyle: "trilobe", rune: true
+  },
+  {
+    tier: 71, name: "Sovereign Nullblade", rarity: "Ethereal", chance: 55, sellValue: 2921370000, power: 246500000,
+    bladeColor: "#71717a", edgeColor: "#a1a1aa", hiltColor: "#3f3f46", gemColor: "#52525b",
+    glow: "rgba(113, 113, 122, 0.77)", bladeStyle: "claymore", guardStyle: "simple", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 72, name: "Rimewrought Titan", rarity: "Ethereal", chance: 57, sellValue: 3379700000, power: 260700000,
+    bladeColor: "#8b5a2b", edgeColor: "#d6a355", hiltColor: "#4a2f1a", gemColor: "#3f3f46",
+    glow: "rgba(139, 90, 43, 0.77)", bladeStyle: "rapier", guardStyle: "curved", pommelStyle: "trilobe", rune: true
+  },
+  {
+    tier: 73, name: "Godsplinter", rarity: "Ethereal", chance: 58, sellValue: 3909930000, power: 275700000,
+    bladeColor: "#9ca3af", edgeColor: "#e5e7eb", hiltColor: "#78350f", gemColor: "#9ca3af",
+    glow: "rgba(156, 163, 175, 0.78)", bladeStyle: "scimitar", guardStyle: "oval", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 74, name: "Lunar Apocrypha", rarity: "Ethereal", chance: 59, sellValue: 4523350000, power: 291550000,
+    bladeColor: "#a8a29e", edgeColor: "#e7e5e4", hiltColor: "#44403c", gemColor: "#78716c",
+    glow: "rgba(168, 162, 158, 0.79)", bladeStyle: "falchion", guardStyle: "tsuba", pommelStyle: "trilobe", rune: true
+  },
+  {
+    tier: 75, name: "Solstice Requiem", rarity: "Ethereal", chance: 61, sellValue: 5233010000, power: 308350000,
+    bladeColor: "#6b7280", edgeColor: "#d1d5db", hiltColor: "#1f2937", gemColor: "#475569",
+    glow: "rgba(107, 114, 128, 0.79)", bladeStyle: "katana", guardStyle: "winged", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 76, name: "Archon's Dirge", rarity: "Ethereal", chance: 62, sellValue: 6054000000, power: 326100000,
+    bladeColor: "#7dd3fc", edgeColor: "#e0f2fe", hiltColor: "#0c4a6e", gemColor: "#0284c7",
+    glow: "rgba(125, 211, 252, 0.80)", bladeStyle: "flamberge", guardStyle: "serpent", pommelStyle: "trilobe", rune: true
+  },
+  {
+    tier: 77, name: "Ancestral Thunder", rarity: "Transcendent", chance: 64, sellValue: 7003800000, power: 344900000,
+    bladeColor: "#94a3b8", edgeColor: "#f8fafc", hiltColor: "#334155", gemColor: "#64748b",
+    glow: "rgba(148, 163, 184, 0.80)", bladeStyle: "crystal", guardStyle: "slanted", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 78, name: "Abyssgazer", rarity: "Transcendent", chance: 65, sellValue: 8102610000, power: 364750000,
+    bladeColor: "#5b7c99", edgeColor: "#cfe4f7", hiltColor: "#1e293b", gemColor: "#38bdf8",
+    glow: "rgba(91, 124, 153, 0.81)", bladeStyle: "dragon", guardStyle: "horns", pommelStyle: "trilobe", rune: true
+  },
+  {
+    tier: 79, name: "Chronowrought Sabre", rarity: "Transcendent", chance: 67, sellValue: 9373810000, power: 385750000,
+    bladeColor: "#9ca3af", edgeColor: "#f1f5f9", hiltColor: "#1c1917", gemColor: "#a1a1aa",
+    glow: "rgba(156, 163, 175, 0.82)", bladeStyle: "lightning", guardStyle: "swept", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 80, name: "Empyrean Edge", rarity: "Transcendent", chance: 68, sellValue: 10844440000, power: 407950000,
+    bladeColor: "#64748b", edgeColor: "#e2e8f0", hiltColor: "#0f172a", gemColor: "#3b82f6",
+    glow: "rgba(100, 116, 139, 0.82)", bladeStyle: "celestial", guardStyle: "simple", pommelStyle: "trilobe", rune: true
+  },
+  {
+    tier: 81, name: "Doomsong", rarity: "Transcendent", chance: 70, sellValue: 12545800000, power: 431450000,
+    bladeColor: "#60a5fa", edgeColor: "#dbeafe", hiltColor: "#1e40af", gemColor: "#93c5fd",
+    glow: "rgba(96, 165, 250, 0.83)", bladeStyle: "straight", guardStyle: "curved", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 82, name: "Voidwhisper", rarity: "Transcendent", chance: 71, sellValue: 14514080000, power: 456300000,
+    bladeColor: "#38bdf8", edgeColor: "#e0f2fe", hiltColor: "#0c4a6e", gemColor: "#67e8f9",
+    glow: "rgba(56, 189, 248, 0.84)", bladeStyle: "broad", guardStyle: "oval", pommelStyle: "trilobe", rune: true
+  },
+  {
+    tier: 83, name: "Grave of Suns", rarity: "Transcendent", chance: 73, sellValue: 16791160000, power: 482600000,
+    bladeColor: "#f59e0b", edgeColor: "#fef08a", hiltColor: "#7f1d1d", gemColor: "#dc2626",
+    glow: "rgba(245, 158, 11, 0.84)", bladeStyle: "claymore", guardStyle: "tsuba", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 84, name: "Aurora Sovereign", rarity: "Transcendent", chance: 74, sellValue: 19425480000, power: 510350000,
+    bladeColor: "#a3a3a3", edgeColor: "#f5f5f5", hiltColor: "#404040", gemColor: "#94a3b8",
+    glow: "rgba(163, 163, 163, 0.85)", bladeStyle: "rapier", guardStyle: "winged", pommelStyle: "trilobe", rune: true
+  },
+  {
+    tier: 85, name: "Kingsfall", rarity: "Primordial", chance: 76, sellValue: 22473100000, power: 539750000,
+    bladeColor: "#f5f5f4", edgeColor: "#ffffff", hiltColor: "#78350f", gemColor: "#facc15",
+    glow: "rgba(245, 245, 244, 0.86)", bladeStyle: "scimitar", guardStyle: "serpent", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 86, name: "Titan's Regret", rarity: "Primordial", chance: 77, sellValue: 25998840000, power: 570850000,
+    bladeColor: "#fbbf24", edgeColor: "#fde68a", hiltColor: "#9f1239", gemColor: "#fb7185",
+    glow: "rgba(251, 191, 36, 0.86)", bladeStyle: "falchion", guardStyle: "slanted", pommelStyle: "trilobe", rune: true
+  },
+  {
+    tier: 87, name: "Cinderworld Blade", rarity: "Primordial", chance: 79, sellValue: 30077740000, power: 603700000,
+    bladeColor: "#7c3aed", edgeColor: "#ddd6fe", hiltColor: "#312e81", gemColor: "#a78bfa",
+    glow: "rgba(124, 58, 237, 0.87)", bladeStyle: "katana", guardStyle: "horns", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 88, name: "Stormfather", rarity: "Primordial", chance: 80, sellValue: 34796560000, power: 638450000,
+    bladeColor: "#93c5fd", edgeColor: "#f0f9ff", hiltColor: "#1e3a8a", gemColor: "#60a5fa",
+    glow: "rgba(147, 197, 253, 0.87)", bladeStyle: "flamberge", guardStyle: "swept", pommelStyle: "trilobe", rune: true
+  },
+  {
+    tier: 89, name: "Ironsoul Eternal", rarity: "Primordial", chance: 82, sellValue: 40255710000, power: 675250000,
+    bladeColor: "#65a30d", edgeColor: "#bef264", hiltColor: "#14532d", gemColor: "#84cc16",
+    glow: "rgba(101, 163, 13, 0.88)", bladeStyle: "crystal", guardStyle: "simple", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 90, name: "Dreaming Edge", rarity: "Primordial", chance: 83, sellValue: 46571330000, power: 714100000,
+    bladeColor: "#78716c", edgeColor: "#d6d3d1", hiltColor: "#292524", gemColor: "#a8a29e",
+    glow: "rgba(120, 113, 108, 0.89)", bladeStyle: "dragon", guardStyle: "curved", pommelStyle: "trilobe", rune: true
+  },
+  {
+    tier: 91, name: "Bloodmoon Reaver", rarity: "Primordial", chance: 85, sellValue: 53877790000, power: 755250000,
+    bladeColor: "#22d3ee", edgeColor: "#cffafe", hiltColor: "#0e7490", gemColor: "#38bdf8",
+    glow: "rgba(34, 211, 238, 0.89)", bladeStyle: "lightning", guardStyle: "oval", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 92, name: "Oathkeeper of Ash", rarity: "Primordial", chance: 87, sellValue: 62330540000, power: 798700000,
+    bladeColor: "#facc15", edgeColor: "#fef9c3", hiltColor: "#78350f", gemColor: "#f59e0b",
+    glow: "rgba(250, 204, 21, 0.90)", bladeStyle: "celestial", guardStyle: "tsuba", pommelStyle: "trilobe", rune: true
+  },
+  {
+    tier: 93, name: "Riftborn Edge", rarity: "Primordial", chance: 88, sellValue: 72109420000, power: 844700000,
+    bladeColor: "#dc2626", edgeColor: "#fca5a5", hiltColor: "#450a0a", gemColor: "#fb923c",
+    glow: "rgba(220, 38, 38, 0.91)", bladeStyle: "straight", guardStyle: "winged", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 94, name: "Eldersteel Colossus", rarity: "Primordial", chance: 90, sellValue: 83422490000, power: 893350000,
+    bladeColor: "#0ea5e9", edgeColor: "#bae6fd", hiltColor: "#0c4a6e", gemColor: "#22d3ee",
+    glow: "rgba(14, 165, 233, 0.91)", bladeStyle: "broad", guardStyle: "serpent", pommelStyle: "trilobe", rune: true
+  },
+  {
+    tier: 95, name: "Cosmic Verdict", rarity: "Primordial", chance: 92, sellValue: 96510440000, power: 944800000,
+    bladeColor: "#e7e5e4", edgeColor: "#ffffff", hiltColor: "#44403c", gemColor: "#a8a29e",
+    glow: "rgba(231, 229, 228, 0.92)", bladeStyle: "claymore", guardStyle: "slanted", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 96, name: "Throne of Ash and Star", rarity: "Primordial", chance: 93, sellValue: 111651730000, power: 999200000,
+    bladeColor: "#7dd3fc", edgeColor: "#e0f2fe", hiltColor: "#075985", gemColor: "#38bdf8",
+    glow: "rgba(125, 211, 252, 0.92)", bladeStyle: "rapier", guardStyle: "horns", pommelStyle: "trilobe", rune: true
+  },
+  {
+    tier: 97, name: "The First Blade", rarity: "Primordial", chance: 95, sellValue: 129168490000, power: 1056750000,
+    bladeColor: "#ea580c", edgeColor: "#fdba74", hiltColor: "#7c2d12", gemColor: "#f59e0b",
+    glow: "rgba(234, 88, 12, 0.93)", bladeStyle: "scimitar", guardStyle: "swept", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 98, name: "Ashen Genesis", rarity: "Primordial", chance: 97, sellValue: 149433410000, power: 1117600000,
+    bladeColor: "#a78bfa", edgeColor: "#ede9fe", hiltColor: "#4c1d95", gemColor: "#c4b5fd",
+    glow: "rgba(167, 139, 250, 0.94)", bladeStyle: "falchion", guardStyle: "simple", pommelStyle: "trilobe", rune: true
+  },
+  {
+    tier: 99, name: "Infinity Wrought", rarity: "Primordial", chance: 98, sellValue: 172877650000, power: 1181950000,
+    bladeColor: "#f472b6", edgeColor: "#fbcfe8", hiltColor: "#831843", gemColor: "#fb7185",
+    glow: "rgba(244, 114, 182, 0.94)", bladeStyle: "katana", guardStyle: "curved", pommelStyle: "orb", rune: true
+  },
+  {
+    tier: 100, name: "Unbroken Dawn", rarity: "Primordial", chance: 100, sellValue: 200000000000, power: 1250000000,
+    bladeColor: "#10b981", edgeColor: "#a7f3d0", hiltColor: "#064e3b", gemColor: "#34d399",
+    glow: "rgba(16, 185, 129, 0.95)", bladeStyle: "flamberge", guardStyle: "oval", pommelStyle: "trilobe", rune: true
+  },
+];
+
+const SECRET_SWORDS = {
+  S1: {
+    id: "S1",
+    code: "ANOMALY I",
+    name: "Chronos Fracture",
+    rarity: "Temporal Anomaly",
+    weight: 42,
+    chance: 22,
+    sellValue: 250000,
+    power: 1250000,
+    critBonus: 18,
+    passiveDesc: "Time Echo: 40% double-strike chance & +45 G/s Vault yield",
+    passiveYield: 45,
+    glow: "rgba(34, 211, 238, 0.85)",
+    edgeColor: "#67e8f9"
+  },
+  S2: {
+    id: "S2",
+    code: "ANOMALY II",
+    name: "Void Sovereign's Maw",
+    rarity: "Dark Matter",
+    weight: 30,
+    chance: 20,
+    sellValue: 580000,
+    power: 2850000,
+    critBonus: 24,
+    passiveDesc: "Event Horizon: +75% Arena Gold & +110 G/s Vault yield",
+    passiveYield: 110,
+    glow: "rgba(217, 70, 239, 0.9)",
+    edgeColor: "#f0abfc"
+  },
+  S3: {
+    id: "S3",
+    code: "ANOMALY III",
+    name: "Solar Flare Excalibur",
+    rarity: "Supernova",
+    weight: 18,
+    chance: 18,
+    sellValue: 1200000,
+    power: 6400000,
+    critBonus: 32,
+    passiveDesc: "Solar Corona: 3.2x Critical Strikes & +240 G/s Vault yield",
+    passiveYield: 240,
+    glow: "rgba(251, 146, 60, 0.92)",
+    edgeColor: "#fde047"
+  },
+  S4: {
+    id: "S4",
+    code: "ANOMALY IV",
+    name: "Abyssal Glitch Edge",
+    rarity: "Singularity",
+    weight: 10,
+    chance: 16,
+    sellValue: 2800000,
+    power: 15000000,
+    critBonus: 45,
+    passiveDesc: "Reality Break: 4.0x Crits, +100% Gold & +550 G/s Vault yield",
+    passiveYield: 550,
+    glow: "rgba(168, 85, 247, 0.95)",
+    edgeColor: "#38bdf8"
+  },
+  S5: {
+    id: "S5",
+    code: "ANOMALY V",
+    name: "Bloodmoon Sovereign",
+    rarity: "Crimson Eclipse",
+    weight: 6,
+    chance: 15,
+    sellValue: 6400000,
+    power: 34000000,
+    critBonus: 55,
+    passiveDesc: "Sanguine Tide: 4.5x Crits, +150% Arena Gold & +900 G/s Vault yield",
+    passiveYield: 900,
+    glow: "rgba(225, 29, 72, 0.95)",
+    edgeColor: "#fda4af"
+  },
+  S6: {
+    id: "S6",
+    code: "ANOMALY VI",
+    name: "Starless Vault",
+    rarity: "Umbra",
+    weight: 4,
+    chance: 14,
+    sellValue: 14500000,
+    power: 78000000,
+    critBonus: 68,
+    passiveDesc: "Devouring Dark: 5.0x Crits, +220% Arena Gold & +1600 G/s Vault yield",
+    passiveYield: 1600,
+    glow: "rgba(99, 102, 241, 0.95)",
+    edgeColor: "#a5b4fc"
+  },
+  S7: {
+    id: "S7",
+    code: "ANOMALY VII",
+    name: "Ouroboros Engine",
+    rarity: "Aeon",
+    weight: 3,
+    chance: 13,
+    sellValue: 32000000,
+    power: 175000000,
+    critBonus: 80,
+    passiveDesc: "Eternal Return: 6.0x Crits, 55% double-strike & +2800 G/s Vault yield",
+    passiveYield: 2800,
+    glow: "rgba(16, 185, 129, 0.95)",
+    edgeColor: "#6ee7b7"
+  },
+  S8: {
+    id: "S8",
+    code: "ANOMALY VIII",
+    name: "The Last Ember",
+    rarity: "Terminal",
+    weight: 2,
+    chance: 12,
+    sellValue: 72000000,
+    power: 410000000,
+    critBonus: 95,
+    passiveDesc: "Final Flame: 7.5x Crits, +300% Arena Gold & +5000 G/s Vault yield",
+    passiveYield: 5000,
+    glow: "rgba(251, 113, 133, 0.96)",
+    edgeColor: "#fecdd3"
+  }
+};
+
+const SECRET_KEYS = ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8"];
+
+const ULTRA_SECRET_SWORD = {
+  id: "U1",
+  code: "SINGULARITY ZERO",
+  name: "The Unwritten Blade",
+  rarity: "Unwritten",
+  chance: 17,
+  sellValue: 5000000000,
+  power: 25000000000,
+  critBonus: 150,
+  passiveDesc: "No Such Blade Was Ever Forged: 12x Crits, +800% Arena Gold, +25000 G/s Vault yield & guaranteed double-strike",
+  passiveYield: 25000,
+  glow: "rgba(255, 255, 255, 0.98)",
+  edgeColor: "#ffffff"
+};
+
+const ULTRA_SECRET_ODDS = 750000;
+
+function rollUltraSecret() {
+  return Math.floor(Math.random() * ULTRA_SECRET_ODDS) === 0;
+}
+
+function isUltraSecretId(id) {
+  return id === ULTRA_SECRET_SWORD.id;
+}
+
+function rollWeightedSecretId() {
+  const totalWeight = SECRET_KEYS.reduce((acc, k) => acc + SECRET_SWORDS[k].weight, 0);
+  let r = Math.random() * totalWeight;
+  for (const key of SECRET_KEYS) {
+    r -= SECRET_SWORDS[key].weight;
+    if (r <= 0) return key;
+  }
+  return "S1";
+}
+
+const MAX_STANDARD_TIER = SWORD_CATALOG.length;
+const TOTAL_CODEX_BLADES = SWORD_CATALOG.length + SECRET_KEYS.length + 1;
+
+function getSwordMeta(id) {
+  if (isUltraSecretId(id)) {
+    const u = ULTRA_SECRET_SWORD;
+    return {
+      ...u,
+      isSecret: true,
+      isUltraSecret: true,
+      tierLabel: u.code,
+      numericRank: MAX_STANDARD_TIER + SECRET_KEYS.length + 1
+    };
+  }
+  if (typeof id === "string" && SECRET_SWORDS[id]) {
+    const s = SECRET_SWORDS[id];
+    return {
+      ...s,
+      isSecret: true,
+      isUltraSecret: false,
+      tierLabel: s.code,
+      numericRank: MAX_STANDARD_TIER + 1 + SECRET_KEYS.indexOf(id)
+    };
+  }
+  const tier = Number(id) || 1;
+  const std = SWORD_CATALOG[tier - 1] || SWORD_CATALOG[0];
+  return {
+    ...std,
+    id: tier,
+    isSecret: false,
+    isUltraSecret: false,
+    tierLabel: `Tier ${std.tier}/${MAX_STANDARD_TIER}`,
+    numericRank: std.tier,
+    critBonus: Math.min(25, Math.floor(std.tier * 1.1)),
+    passiveDesc: `Vault Display: Generates +${Math.max(1, Math.round(Math.pow(1.45, std.tier - 1) * 1.5))} G/s`,
+    passiveYield: Math.max(1, Math.round(Math.pow(1.45, std.tier - 1) * 1.5))
+  };
+}
+
+function getSwordSVG(id, options = {}) {
+  const silhouette = Boolean(options.silhouette);
+  const uid = `sw_${id}_${Math.random().toString(36).slice(2, 7)}`;
+
+  if (isUltraSecretId(id) || (typeof id === "string" && SECRET_SWORDS[id])) {
+    if (silhouette) {
+      return `
+        <svg viewBox="0 0 120 122" class="w-full h-full overflow-visible">
+          <path d="M60 6 L76 28 L70 55 L74 78 L46 78 L50 55 L44 28 Z" fill="#1e1e26" stroke="#2e2e3a" stroke-width="1.5"/>
+          <path d="M32 74 Q60 84 88 74 L82 84 Q60 80 38 84 Z" fill="#18181f"/>
+          <rect x="55" y="82" width="10" height="24" rx="3" fill="#18181f"/>
+          <circle cx="60" cy="110" r="6" fill="#1e1e26"/>
+        </svg>
+      `;
+    }
+
+    if (id === "S1") {
+      return `
+        <svg viewBox="0 0 120 122" class="w-full h-full overflow-visible secret-aura">
+          <defs>
+            <linearGradient id="${uid}_c1" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#a5f3fc"/>
+              <stop offset="50%" stop-color="#06b6d4"/>
+              <stop offset="100%" stop-color="#fbbf24"/>
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="48" r="30" fill="none" stroke="#fbbf24" stroke-width="1.4" stroke-dasharray="3 4" opacity="0.8"/>
+          <circle cx="60" cy="48" r="22" fill="none" stroke="#22d3ee" stroke-width="1" stroke-dasharray="6 3" opacity="0.7"/>
+          <polygon points="60,5 70,24 60,29 50,24" fill="url(#${uid}_c1)" stroke="#ffffff" stroke-width="1.2"/>
+          <polygon points="48,30 58,34 57,54 46,48" fill="#22d3ee" stroke="#cffafe" stroke-width="1"/>
+          <polygon points="72,30 62,34 63,54 74,48" fill="#0891b2" stroke="#cffafe" stroke-width="1"/>
+          <polygon points="50,56 70,56 67,77 53,77" fill="url(#${uid}_c1)" stroke="#ffffff" stroke-width="1.2"/>
+          <circle cx="60" cy="43" r="4" fill="#fef08a" stroke="#0891b2" stroke-width="1.5"/>
+          <path d="M33 74 Q60 85 87 74 L82 83 Q60 79 38 83 Z" fill="#f59e0b" stroke="#fef08a" stroke-width="1.2"/>
+          <rect x="56" y="82" width="8" height="22" rx="2" fill="#164e63"/>
+          <polygon points="60,104 67,111 60,118 53,111" fill="#22d3ee" stroke="#fef08a" stroke-width="1.2"/>
+        </svg>
+      `;
+    }
+
+    if (id === "S2") {
+      return `
+        <svg viewBox="0 0 120 122" class="w-full h-full overflow-visible secret-aura">
+          <defs>
+            <linearGradient id="${uid}_v1" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f0abfc"/>
+              <stop offset="45%" stop-color="#701a75"/>
+              <stop offset="100%" stop-color="#09090b"/>
+            </linearGradient>
+          </defs>
+          <path d="M60 4 L77 25 L69 36 L79 49 L68 60 L73 78 L47 78 L52 60 L41 49 L51 36 L43 25 Z" fill="url(#${uid}_v1)" stroke="#e879f9" stroke-width="1.5"/>
+          <ellipse cx="60" cy="46" rx="6" ry="15" fill="#09090b" stroke="#f472b6" stroke-width="1.4"/>
+          <circle cx="60" cy="46" r="3.2" fill="#f0abfc"/>
+          <path d="M30 70 Q46 79 60 77 Q74 79 90 70 L84 85 Q60 80 36 85 Z" fill="#18181b" stroke="#d946ef" stroke-width="1.3"/>
+          <rect x="55" y="82" width="10" height="22" rx="2" fill="#27272a"/>
+          <circle cx="60" cy="79" r="4.5" fill="#d946ef" stroke="#ffffff" stroke-width="1"/>
+          <path d="M51 104 L69 104 L60 117 Z" fill="#701a75" stroke="#f0abfc" stroke-width="1.2"/>
+        </svg>
+      `;
+    }
+
+    if (id === "S3") {
+      return `
+        <svg viewBox="0 0 120 122" class="w-full h-full overflow-visible secret-aura">
+          <defs>
+            <linearGradient id="${uid}_s1" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#ea580c"/>
+              <stop offset="50%" stop-color="#fef08a"/>
+              <stop offset="100%" stop-color="#ea580c"/>
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="44" r="32" fill="none" stroke="#fb923c" stroke-width="2" stroke-dasharray="2 5" opacity="0.85"/>
+          <path d="M60 4 L74 24 L71 78 L49 78 L46 24 Z" fill="url(#${uid}_s1)" stroke="#ffffff" stroke-width="1.5"/>
+          <path d="M60 12 L60 75" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M26 68 Q44 77 60 76 Q76 77 94 68 L86 84 Q60 80 34 84 Z" fill="#f59e0b" stroke="#fef08a" stroke-width="1.4"/>
+          <circle cx="60" cy="78" r="5.5" fill="#ef4444" stroke="#fef08a" stroke-width="1.5"/>
+          <rect x="55" y="83" width="10" height="21" rx="2" fill="#7c2d12"/>
+          <circle cx="60" cy="109" r="6" fill="#fbbf24" stroke="#ffffff" stroke-width="1.2"/>
+        </svg>
+      `;
+    }
+
+    if (isUltraSecretId(id)) {
+      return `
+        <svg viewBox="0 0 120 122" class="w-full h-full overflow-visible secret-aura ultra-aura">
+          <defs>
+            <radialGradient id="${uid}_u1" cx="50%" cy="50%" r="60%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="45%" stop-color="#e9d5ff"/>
+              <stop offset="100%" stop-color="#7c3aed"/>
+            </radialGradient>
+            <linearGradient id="${uid}_u2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="55%" stop-color="#c4b5fd"/>
+              <stop offset="100%" stop-color="#4c1d95"/>
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="46" r="36" fill="none" stroke="#ffffff" stroke-width="1.1" stroke-dasharray="1 5" opacity="0.9"/>
+          <circle cx="60" cy="46" r="27" fill="none" stroke="#a78bfa" stroke-width="1.4" stroke-dasharray="8 4" opacity="0.8"/>
+          <circle cx="60" cy="46" r="18" fill="none" stroke="#fef08a" stroke-width="0.9" stroke-dasharray="2 3" opacity="0.85"/>
+          <path d="M60 3 L71 22 L66 47 L72 70 L60 78 L48 70 L54 47 L49 22 Z" fill="url(#${uid}_u2)" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M60 8 L60 74" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" opacity="0.9"/>
+          <circle cx="60" cy="38" r="4.6" fill="url(#${uid}_u1)" stroke="#ffffff" stroke-width="1.3"/>
+          <circle cx="60" cy="52" r="3.1" fill="#ffffff" opacity="0.95"/>
+          <path d="M30 74 Q60 87 90 74 L84 86 Q60 82 36 86 Z" fill="#ede9fe" stroke="#ffffff" stroke-width="1.4"/>
+          <rect x="55" y="84" width="10" height="20" rx="2" fill="#2e1065" stroke="#c4b5fd" stroke-width="1"/>
+          <polygon points="60,104 69,112 60,120 51,112" fill="url(#${uid}_u1)" stroke="#ffffff" stroke-width="1.3"/>
+        </svg>
+      `;
+    }
+
+    if (id === "S5") {
+      return `
+        <svg viewBox="0 0 120 122" class="w-full h-full overflow-visible secret-aura">
+          <defs>
+            <linearGradient id="${uid}_s5" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fecdd3"/>
+              <stop offset="50%" stop-color="#e11d48"/>
+              <stop offset="100%" stop-color="#450a0a"/>
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="44" r="30" fill="none" stroke="#fda4af" stroke-width="1.5" stroke-dasharray="3 4" opacity="0.85"/>
+          <path d="M60 5 L75 26 L69 44 L74 78 L46 78 L51 44 L45 26 Z" fill="url(#${uid}_s5)" stroke="#fecdd3" stroke-width="1.5"/>
+          <path d="M60 11 L60 75" stroke="#fff1f2" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+          <circle cx="60" cy="40" r="5" fill="#7f1d1d" stroke="#fda4af" stroke-width="1.4"/>
+          <circle cx="60" cy="40" r="2" fill="#fecdd3"/>
+          <path d="M31 71 Q48 80 60 78 Q72 80 89 71 L83 85 Q60 81 37 85 Z" fill="#450a0a" stroke="#e11d48" stroke-width="1.3"/>
+          <rect x="55" y="82" width="10" height="22" rx="2" fill="#4c0519"/>
+          <path d="M52 104 L68 104 L60 118 Z" fill="#e11d48" stroke="#fecdd3" stroke-width="1.2"/>
+        </svg>
+      `;
+    }
+
+    if (id === "S6") {
+      return `
+        <svg viewBox="0 0 120 122" class="w-full h-full overflow-visible secret-aura">
+          <defs>
+            <linearGradient id="${uid}_s6" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#312e81"/>
+              <stop offset="50%" stop-color="#1e1b4b"/>
+              <stop offset="100%" stop-color="#020617"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="60" cy="44" rx="30" ry="38" fill="#020617" opacity="0.75"/>
+          <ellipse cx="60" cy="44" rx="30" ry="38" fill="none" stroke="#818cf8" stroke-width="1.3" stroke-dasharray="5 4" opacity="0.8"/>
+          <path d="M60 6 L76 28 L67 40 L78 54 L66 78 L54 78 L42 54 L53 40 L44 28 Z" fill="url(#${uid}_s6)" stroke="#a5b4fc" stroke-width="1.5"/>
+          <ellipse cx="60" cy="44" rx="5" ry="13" fill="#020617" stroke="#6366f1" stroke-width="1.4"/>
+          <circle cx="60" cy="44" r="2.6" fill="#c7d2fe"/>
+          <path d="M29 70 Q46 79 60 77 Q74 79 91 70 L85 85 Q60 80 35 85 Z" fill="#0b0b1f" stroke="#818cf8" stroke-width="1.3"/>
+          <rect x="55" y="83" width="10" height="21" rx="2" fill="#1e1b4b"/>
+          <polygon points="60,104 68,112 60,119 52,112" fill="#4338ca" stroke="#c7d2fe" stroke-width="1.2"/>
+        </svg>
+      `;
+    }
+
+    if (id === "S7") {
+      return `
+        <svg viewBox="0 0 120 122" class="w-full h-full overflow-visible secret-aura">
+          <defs>
+            <linearGradient id="${uid}_s7" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#6ee7b7"/>
+              <stop offset="50%" stop-color="#059669"/>
+              <stop offset="100%" stop-color="#064e3b"/>
+            </linearGradient>
+          </defs>
+          <path d="M60 6 A34 34 0 1 1 59.9 6" fill="none" stroke="#34d399" stroke-width="2.4" stroke-dasharray="9 5" opacity="0.85"/>
+          <path d="M60 6 L74 26 L70 54 L73 78 L47 78 L50 54 L46 26 Z" fill="url(#${uid}_s7)" stroke="#a7f3d0" stroke-width="1.5"/>
+          <path d="M60 11 L66 44 L60 75 L54 44 Z" fill="none" stroke="#ecfccb" stroke-width="1.3" opacity="0.8"/>
+          <circle cx="60" cy="42" r="5" fill="#022c22" stroke="#6ee7b7" stroke-width="1.4"/>
+          <circle cx="60" cy="42" r="2" fill="#d1fae5"/>
+          <path d="M30 71 Q47 80 60 78 Q73 80 90 71 L84 85 Q60 81 36 85 Z" fill="#064e3b" stroke="#34d399" stroke-width="1.3"/>
+          <rect x="55" y="82" width="10" height="22" rx="2" fill="#053e30"/>
+          <circle cx="60" cy="110" r="6" fill="#10b981" stroke="#ecfccb" stroke-width="1.2"/>
+        </svg>
+      `;
+    }
+
+    if (id === "S8") {
+      return `
+        <svg viewBox="0 0 120 122" class="w-full h-full overflow-visible secret-aura">
+          <defs>
+            <linearGradient id="${uid}_s8" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fecdd3"/>
+              <stop offset="40%" stop-color="#fb7185"/>
+              <stop offset="100%" stop-color="#4c0519"/>
+            </linearGradient>
+          </defs>
+          <path d="M60 4 Q78 30 66 46 Q78 62 64 78 L56 78 Q42 62 54 46 Q42 30 60 4 Z" fill="url(#${uid}_s8)" stroke="#fecdd3" stroke-width="1.5"/>
+          <circle cx="60" cy="44" r="5.5" fill="#7f1d1d" stroke="#fda4af" stroke-width="1.4"/>
+          <circle cx="60" cy="44" r="2.4" fill="#fff1f2"/>
+          <circle cx="60" cy="44" r="30" fill="none" stroke="#fb7185" stroke-width="1.2" stroke-dasharray="2 5" opacity="0.85"/>
+          <path d="M30 72 Q46 81 60 79 Q74 81 90 72 L84 86 Q60 82 36 86 Z" fill="#4c0519" stroke="#fb7185" stroke-width="1.3"/>
+          <rect x="55" y="83" width="10" height="21" rx="2" fill="#3f0713"/>
+          <polygon points="60,104 67,112 60,119 53,112" fill="#fb7185" stroke="#fecdd3" stroke-width="1.2"/>
+        </svg>
+      `;
+    }
+
+    return `
+      <svg viewBox="0 0 120 122" class="w-full h-full overflow-visible secret-aura">
+        <defs>
+          <linearGradient id="${uid}_g1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="50%" stop-color="#ec4899"/>
+            <stop offset="100%" stop-color="#a855f7"/>
+          </linearGradient>
+        </defs>
+        <path d="M69 7 Q77 44 67 78 L58 78 Q65 44 61 12 Z" fill="#22d3ee" opacity="0.55"/>
+        <path d="M61 9 Q69 44 61 78 L52 78 Q58 44 54 14 Z" fill="#f43f5e" opacity="0.55"/>
+        <path d="M65 8 Q73 44 64 78 L55 78 Q61 44 57 13 Z" fill="url(#${uid}_g1)" stroke="#ffffff" stroke-width="1.3"/>
+        <rect x="43" y="76" width="34" height="6" rx="2" fill="#09090b" stroke="#38bdf8" stroke-width="1.4"/>
+        <rect x="56" y="82" width="8" height="23" rx="2" fill="#1e1b4b" stroke="#ec4899" stroke-width="1"/>
+        <polygon points="60,105 66,112 60,118 54,112" fill="#38bdf8" stroke="#ffffff" stroke-width="1"/>
+      </svg>
+    `;
+  }
+
+  const tier = Number(id) || 1;
+  const data = SWORD_CATALOG[tier - 1] || SWORD_CATALOG[0];
+
+  const bCol = silhouette ? "#1f1f27" : data.bladeColor;
+  const eCol = silhouette ? "#2c2c38" : data.edgeColor;
+  const hCol = silhouette ? "#18181f" : data.hiltColor;
+  const gCol = silhouette ? "#272732" : data.gemColor;
+
+  let bladePath = "";
+  let innerRidge = "";
+  switch (data.bladeStyle) {
+    case "dagger":
+      bladePath = "M60 18 L68 38 L66 78 L54 78 L52 38 Z";
+      innerRidge = "M60 22 L60 76";
+      break;
+    case "gladius":
+      bladePath = "M60 12 L71 32 L68 55 L70 78 L50 78 L52 55 L49 32 Z";
+      innerRidge = "M60 16 L60 76";
+      break;
+    case "broad":
+      bladePath = "M60 10 L71 26 L70 78 L50 78 L49 26 Z";
+      innerRidge = "M60 14 L60 76";
+      break;
+    case "claymore":
+      bladePath = "M60 8 L72 24 L70 78 L50 78 L48 24 Z";
+      innerRidge = "M57 18 L57 75 M63 18 L63 75";
+      break;
+    case "rapier":
+      bladePath = "M60 8 L64 25 L63 78 L57 78 L56 25 Z";
+      innerRidge = "M60 10 L60 77";
+      break;
+    case "scimitar":
+      bladePath = "M68 10 Q82 42 66 78 L53 78 Q64 45 56 24 Z";
+      innerRidge = "M64 16 Q72 44 60 75";
+      break;
+    case "falchion":
+      bladePath = "M66 10 L75 28 L68 78 L52 78 L53 26 Z";
+      innerRidge = "M62 15 L62 76";
+      break;
+    case "katana":
+      bladePath = "M65 9 Q72 44 64 78 L55 78 Q61 44 57 14 Z";
+      innerRidge = "M62 12 Q67 44 60 76";
+      break;
+    case "flamberge":
+      bladePath = "M60 8 L69 22 L65 32 L70 42 L65 52 L70 62 L66 78 L54 78 L50 62 L55 52 L50 42 L55 32 L51 22 Z";
+      innerRidge = "M60 12 L60 76";
+      break;
+    case "crystal":
+      bladePath = "M60 7 L74 26 L68 48 L72 64 L66 78 L54 78 L48 64 L52 48 L46 26 Z";
+      innerRidge = "M60 10 L66 48 L60 76 L54 48 Z";
+      break;
+    case "dragon":
+      bladePath = "M60 7 L74 24 L67 34 L75 46 L67 56 L72 78 L48 78 L53 56 L45 46 L53 34 L46 24 Z";
+      innerRidge = "M60 12 L60 76";
+      break;
+    case "lightning":
+      bladePath = "M63 7 L73 28 L63 36 L74 52 L62 60 L68 78 L51 78 L56 58 L46 46 L57 32 L48 22 Z";
+      innerRidge = "M61 12 L59 75";
+      break;
+    case "celestial":
+      bladePath = "M60 5 L75 24 L71 50 L74 78 L46 78 L49 50 L45 24 Z";
+      innerRidge = "M60 9 L66 44 L60 76 L54 44 Z";
+      break;
+    default:
+      bladePath = "M60 11 L69 26 L68 78 L52 78 L51 26 Z";
+      innerRidge = "M60 15 L60 76";
+  }
+
+  let guardSVG = "";
+  switch (data.guardStyle) {
+    case "simple":
+      guardSVG = `<rect x="44" y="77" width="32" height="6" rx="2" fill="${hCol}"/>`;
+      break;
+    case "oval":
+      guardSVG = `<ellipse cx="60" cy="80" rx="20" ry="5" fill="${hCol}" stroke="${eCol}" stroke-width="1"/>`;
+      break;
+    case "winged":
+      guardSVG = `<path d="M34 73 Q48 78 60 77 Q72 78 86 73 L80 84 Q60 81 40 84 Z" fill="${hCol}" stroke="${eCol}" stroke-width="1"/>`;
+      break;
+    case "slanted":
+      guardSVG = `<path d="M36 72 L60 78 L84 72 L81 82 L60 84 L39 82 Z" fill="${hCol}" stroke="${eCol}" stroke-width="1"/>`;
+      break;
+    case "swept":
+      guardSVG = `<path d="M38 84 Q42 72 60 77 Q78 72 82 84 L76 85 Q60 79 44 85 Z" fill="${hCol}" stroke="${eCol}" stroke-width="1"/>`;
+      break;
+    case "curved":
+      guardSVG = `<path d="M37 74 Q60 85 83 74 L80 82 Q60 90 40 82 Z" fill="${hCol}" stroke="${eCol}" stroke-width="1"/>`;
+      break;
+    case "tsuba":
+      guardSVG = `<ellipse cx="60" cy="79" rx="17" ry="4.5" fill="${hCol}" stroke="${eCol}" stroke-width="1.3"/>`;
+      break;
+    case "serpent":
+      guardSVG = `<path d="M35 76 C44 68, 52 84, 60 78 C68 84, 76 68, 85 76 L81 83 C72 78, 66 86, 60 82 C54 86, 48 78, 39 83 Z" fill="${hCol}" stroke="${eCol}" stroke-width="1"/>`;
+      break;
+    case "horns":
+      guardSVG = `<path d="M34 68 Q44 78 60 77 Q76 78 86 68 L82 83 Q60 81 38 83 Z" fill="${hCol}" stroke="${eCol}" stroke-width="1.1"/>`;
+      break;
+    default:
+      guardSVG = `<rect x="40" y="76" width="40" height="7" rx="3" fill="${hCol}" stroke="${eCol}" stroke-width="1"/>`;
+  }
+
+  let pommelSVG = "";
+  switch (data.pommelStyle) {
+    case "orb":
+      pommelSVG = `<circle cx="60" cy="107" r="6" fill="${hCol}" stroke="${eCol}" stroke-width="1"/>`;
+      break;
+    case "diamond":
+      pommelSVG = `<polygon points="60,101 67,108 60,115 53,108" fill="${gCol}" stroke="${eCol}" stroke-width="1"/>`;
+      break;
+    case "crest":
+      pommelSVG = `<path d="M51 103 L69 103 L65 113 L60 116 L55 113 Z" fill="${hCol}" stroke="${eCol}" stroke-width="1"/>`;
+      break;
+    case "trilobe":
+      pommelSVG = `<circle cx="55" cy="107" r="4" fill="${hCol}"/><circle cx="65" cy="107" r="4" fill="${hCol}"/><circle cx="60" cy="105" r="5" fill="${gCol}"/>`;
+      break;
+    case "hook":
+      pommelSVG = `<path d="M56 102 L64 102 Q68 112 56 113" fill="none" stroke="${hCol}" stroke-width="5" stroke-linecap="round"/>`;
+      break;
+    default:
+      pommelSVG = `<circle cx="60" cy="106" r="5" fill="${hCol}"/>`;
+  }
+
+  const auraClass = (!silhouette && tier === 20) ? "cosmic-aura" : "";
+
+  return `
+    <svg viewBox="0 0 120 122" class="w-full h-full overflow-visible ${auraClass}" style="${!silhouette ? `filter: drop-shadow(0 6px 14px ${data.glow});` : ''}">
+      <defs>
+        <linearGradient id="${uid}_grad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="${bCol}"/>
+          <stop offset="50%" stop-color="${eCol}"/>
+          <stop offset="100%" stop-color="${bCol}"/>
+        </linearGradient>
+      </defs>
+
+      ${!silhouette && tier >= 16 ? `
+        <circle cx="60" cy="46" r="32" fill="none" stroke="${gCol}" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.55"/>
+      ` : ""}
+
+      <path d="${bladePath}" fill="url(#${uid}_grad)" stroke="${silhouette ? '#14141a' : eCol}" stroke-width="1.4" stroke-linejoin="round"/>
+      <path d="${innerRidge}" fill="none" stroke="${silhouette ? '#22222b' : '#ffffff'}" stroke-width="1.3" opacity="${silhouette ? '0.3' : '0.65'}" stroke-linecap="round"/>
+
+      ${!silhouette && data.rune ? `
+        <circle cx="60" cy="36" r="1.8" fill="${gCol}"/>
+        <circle cx="60" cy="48" r="2.1" fill="${gCol}"/>
+        <circle cx="60" cy="60" r="1.8" fill="${gCol}"/>
+      ` : ""}
+
+      <rect x="56" y="82" width="8" height="21" rx="2" fill="${hCol}" stroke="#09090b" stroke-width="1"/>
+      <line x1="56" y1="87" x2="64" y2="89" stroke="#09090b" stroke-width="1.3"/>
+      <line x1="56" y1="93" x2="64" y2="95" stroke="#09090b" stroke-width="1.3"/>
+      <line x1="56" y1="99" x2="64" y2="101" stroke="#09090b" stroke-width="1.3"/>
+
+      ${guardSVG}
+      <circle cx="60" cy="80" r="3.4" fill="${gCol}" stroke="${silhouette ? '#14141a' : '#ffffff'}" stroke-width="0.9"/>
+      ${pommelSVG}
+    </svg>
+  `;
+}
+
+const ARENA_BOSSES = [
+  { id: 1, name: "Goblin Scavenger", maxHp: 80, reward: 35, color: "#65a30d", accent: "#bef264", shape: "goblin" },
+  { id: 2, name: "Cinder Hound", maxHp: 260, reward: 95, color: "#ea580c", accent: "#fde047", shape: "beast" },
+  { id: 3, name: "Ironclad Golem", maxHp: 850, reward: 260, color: "#64748b", accent: "#38bdf8", shape: "golem" },
+  { id: 4, name: "Crimson Wyvern", maxHp: 2800, reward: 750, color: "#dc2626", accent: "#fb923c", shape: "dragon" },
+  { id: 5, name: "Void Lich Lord", maxHp: 9500, reward: 2200, color: "#7e22ce", accent: "#f0abfc", shape: "lich" },
+  { id: 6, name: "Abyssal Leviathan", maxHp: 32000, reward: 6500, color: "#0284c7", accent: "#67e8f9", shape: "dragon" },
+  { id: 7, name: "Obsidian Colossus", maxHp: 110000, reward: 19000, color: "#27272a", accent: "#f43f5e", shape: "golem" },
+  { id: 8, name: "Solar Seraphim", maxHp: 420000, reward: 58000, color: "#d97706", accent: "#fef08a", shape: "lich" },
+  { id: 9, name: "Chronos Devourer", maxHp: 1600000, reward: 180000, color: "#0891b2", accent: "#f0abfc", shape: "dragon" },
+  { id: 10, name: "Celestial World-Eater", maxHp: 6500000, reward: 600000, color: "#be185d", accent: "#38bdf8", shape: "lich" }
+];
+
+function getMonsterSVG(boss) {
+  if (boss.shape === "goblin") {
+    return `
+      <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[0_8px_16px_rgba(0,0,0,0.85)]">
+        <polygon points="15,48 38,42 35,62" fill="${boss.color}"/>
+        <polygon points="105,48 82,42 85,62" fill="${boss.color}"/>
+        <circle cx="60" cy="60" r="34" fill="${boss.color}" stroke="${boss.accent}" stroke-width="2"/>
+        <polygon points="44,52 54,56 44,60" fill="#fef08a"/>
+        <polygon points="76,52 66,56 76,60" fill="#fef08a"/>
+        <path d="M44 76 Q60 66 76 76" fill="none" stroke="#1a2e05" stroke-width="3.5" stroke-linecap="round"/>
+        <polygon points="48,74 52,82 55,73" fill="#ffffff"/>
+        <polygon points="72,74 68,82 65,73" fill="#ffffff"/>
+      </svg>
+    `;
+  }
+  if (boss.shape === "golem") {
+    return `
+      <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[0_8px_16px_rgba(0,0,0,0.85)]">
+        <polygon points="35,20 85,20 98,55 85,98 35,98 22,55" fill="${boss.color}" stroke="${boss.accent}" stroke-width="2.5"/>
+        <rect x="38" y="45" width="44" height="10" rx="3" fill="#09090b"/>
+        <circle cx="48" cy="50" r="3.5" fill="${boss.accent}"/>
+        <circle cx="72" cy="50" r="3.5" fill="${boss.accent}"/>
+        <path d="M42 74 L52 68 L60 75 L68 68 L78 74" fill="none" stroke="${boss.accent}" stroke-width="2.5"/>
+      </svg>
+    `;
+  }
+  if (boss.shape === "dragon") {
+    return `
+      <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[0_8px_16px_rgba(0,0,0,0.85)]">
+        <path d="M22 25 L45 45 L32 62 Z" fill="${boss.color}" stroke="${boss.accent}" stroke-width="1.5"/>
+        <path d="M98 25 L75 45 L88 62 Z" fill="${boss.color}" stroke="${boss.accent}" stroke-width="1.5"/>
+        <polygon points="60,22 86,52 74,96 46,96 34,52" fill="${boss.color}" stroke="${boss.accent}" stroke-width="2"/>
+        <polygon points="44,54 55,60 45,64" fill="${boss.accent}"/>
+        <polygon points="76,54 65,60 75,64" fill="${boss.accent}"/>
+        <path d="M46 80 L53 73 L60 80 L67 73 L74 80" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+      </svg>
+    `;
+  }
+  return `
+    <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[0_8px_16px_rgba(0,0,0,0.85)]">
+      <circle cx="60" cy="60" r="42" fill="none" stroke="${boss.accent}" stroke-width="1.5" stroke-dasharray="5 5"/>
+      <path d="M60 16 L88 52 L76 98 L44 98 L32 52 Z" fill="${boss.color}" stroke="${boss.accent}" stroke-width="2.2"/>
+      <circle cx="49" cy="54" r="5" fill="${boss.accent}"/>
+      <circle cx="71" cy="54" r="5" fill="${boss.accent}"/>
+      <polygon points="60,64 65,74 55,74" fill="#09090b"/>
+      <rect x="47" y="80" width="26" height="6" rx="2" fill="${boss.accent}"/>
+    </svg>
+  `;
+}
+
+const GUILD_BOUNTIES = [
+  { id: 1, minTier: 3, desc: "Deliver a Tier 3+ Blade", reward: 180, xp: 25 },
+  { id: 2, minTier: 5, desc: "Deliver a Tier 5+ Blade", reward: 650, xp: 45 },
+  { id: 3, minTier: 7, desc: "Deliver a Tier 7+ Blade", reward: 2200, xp: 80 },
+  { id: 4, minTier: 9, desc: "Deliver a Tier 9+ Blade", reward: 7500, xp: 140 },
+  { id: 5, minTier: 12, desc: "Deliver a Tier 12+ Blade", reward: 38000, xp: 260 },
+  { id: 6, minTier: 15, desc: "Deliver a Tier 15+ Blade", reward: 195000, xp: 500 },
+  { id: 7, minTier: 18, desc: "Deliver a Tier 18+ Blade", reward: 950000, xp: 1000 }
+];
+
+class SoundEngine {
+  constructor() {
+    this.ctx = null;
+    this.enabled = true;
+  }
+
+  init() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+    if (this.ctx && this.ctx.state === "suspended") {
+      this.ctx.resume();
+    }
+  }
+
+  playAnvilStrike() {
+    if (!this.enabled) return;
+    this.init();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    [880, 1320, 2090, 2950].forEach((freq, idx) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = idx % 2 === 0 ? "triangle" : "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.96, now + 0.32);
+
+      gain.gain.setValueAtTime(0.14 / (idx + 1), now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.36);
+    });
+  }
+
+  playUpgradeSuccess(rank) {
+    if (!this.enabled) return;
+    this.init();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    const baseNotes = [523.25, 659.25, 783.99, 1046.5];
+    const pitchBoost = 1 + (rank * 0.014);
+
+    baseNotes.forEach((freq, i) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq * pitchBoost, now + i * 0.05);
+
+      gain.gain.setValueAtTime(0.13, now + i * 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.05 + 0.3);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now + i * 0.05);
+      osc.stop(now + i * 0.05 + 0.32);
+    });
+  }
+
+  playSecretAnomaly() {
+    if (!this.enabled) return;
+    this.init();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    const notes = [440, 554.37, 659.25, 880, 1108.73, 1318.51, 1760];
+    notes.forEach((freq, i) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now + i * 0.045);
+      gain.gain.setValueAtTime(0.16, now + i * 0.045);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.045 + 0.45);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now + i * 0.045);
+      osc.stop(now + i * 0.045 + 0.48);
+    });
+  }
+
+  playShatter() {
+    if (!this.enabled) return;
+    this.init();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    const bufferSize = this.ctx.sampleRate * 0.3;
+    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+    }
+
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(1600, now);
+    filter.frequency.exponentialRampToValueAtTime(220, now + 0.28);
+
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.24, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.ctx.destination);
+    noise.start(now);
+  }
+
+  playSwordSlash() {
+    if (!this.enabled) return;
+    this.init();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(640, now);
+    osc.frequency.exponentialRampToValueAtTime(140, now + 0.14);
+    gain.gain.setValueAtTime(0.13, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.16);
+  }
+
+  playCoin() {
+    if (!this.enabled) return;
+    this.init();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    [987.77, 1318.51].forEach((freq, i) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now + i * 0.06);
+      gain.gain.setValueAtTime(0.12, now + i * 0.06);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.22);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now + i * 0.06);
+      osc.stop(now + i * 0.06 + 0.24);
+    });
+  }
+
+  playClick() {
+    if (!this.enabled) return;
+    this.init();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(460, now);
+    gain.gain.setValueAtTime(0.045, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.05);
+  }
+}
+
+const sfx = new SoundEngine();
+
+const canvas = document.getElementById("fxCanvas");
+const ctx = canvas.getContext("2d");
+let particles = [];
+
+function resizeCanvas() {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = rect.width * window.devicePixelRatio;
+  canvas.height = rect.height * window.devicePixelRatio;
+  ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+}
+
+function spawnParticles(type = "spark", customColor = null) {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const cx = rect.width * 0.5;
+  const cy = rect.height * 0.42;
+  const count = type === "secret" ? 60 : type === "upgrade" ? 34 : type === "shatter" ? 28 : 16;
+
+  for (let i = 0; i < count; i++) {
+    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+    const speed = (type === "secret" ? 4.5 : type === "upgrade" ? 3.5 : 2.5) + Math.random() * 5.5;
+    let color = customColor || "#fb923c";
+
+    if (type === "spark") {
+      color = Math.random() > 0.4 ? "#fbbf24" : "#f97316";
+    } else if (type === "secret") {
+      const palette = ["#22d3ee", "#e879f9", "#fde047", "#38bdf8"];
+      color = palette[i % palette.length];
+    } else if (type === "upgrade") {
+      color = customColor || (Math.random() > 0.35 ? "#fde047" : "#38bdf8");
+    } else if (type === "shatter") {
+      color = Math.random() > 0.5 ? "#71717a" : "#ef4444";
+    }
+
+    particles.push({
+      x: cx + (Math.random() - 0.5) * 24,
+      y: cy + (Math.random() - 0.5) * 24,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - (type === "shatter" ? 1 : 2.2),
+      size: type === "shatter" ? 3 + Math.random() * 4 : 2 + Math.random() * 3.2,
+      alpha: 1,
+      decay: 0.02 + Math.random() * 0.018,
+      gravity: type === "shatter" ? 0.25 : 0.13,
+      color,
+      isShard: type === "shatter",
+      rot: Math.random() * Math.PI
+    });
+  }
+}
+
+function animateParticles() {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  ctx.clearRect(0, 0, rect.width, rect.height);
+
+  if (Math.random() < 0.18 && particles.length < 85) {
+    particles.push({
+      x: rect.width * (0.2 + Math.random() * 0.6),
+      y: rect.height * 0.55,
+      vx: (Math.random() - 0.5) * 0.65,
+      vy: -0.65 - Math.random() * 1.0,
+      size: 1.3 + Math.random() * 1.7,
+      alpha: 0.65,
+      decay: 0.008,
+      gravity: -0.004,
+      color: Math.random() > 0.5 ? "#f97316" : "#fbbf24",
+      isShard: false,
+      rot: 0
+    });
+  }
+
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += p.gravity;
+    p.alpha -= p.decay;
+    p.rot += 0.12;
+
+    if (p.alpha <= 0) {
+      particles.splice(i, 1);
+      continue;
+    }
+
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, p.alpha);
+    ctx.fillStyle = p.color;
+
+    if (p.isShard) {
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+    } else {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  requestAnimationFrame(animateParticles);
+}
+
+const SAVE_KEY = "blade_forge_obsidian_v3";
+const ARMORY_SLOT_COSTS = [0, 0, 500, 1500, 4000, 10000, 25000, 60000, 150000, 400000];
+const MAX_ARMORY_SLOTS = 10;
+
+const CONSUMABLES_CATALOG = [
+  { id: "wardSeal", name: "Ward Seal", svgType: "shield", desc: "Prevents blade shatter on a failed strike", cost: 45 },
+  { id: "starDust", name: "Star Dust", svgType: "spark", desc: "+15% upgrade success probability", cost: 35 },
+  { id: "voidVial", name: "Void Vial", svgType: "flask", desc: "3.5x Secret Anomaly mutation odds", cost: 140 },
+  { id: "whetstone", name: "Royal Polish", svgType: "polish", desc: "Doubles sell value of active anvil blade", cost: 90 }
+];
+
+const UPGRADES_CATALOG = [
+  { id: "masterAnvil", name: "Master Anvil", svgType: "anvil", desc: "+2% base forge success per level", baseCost: 120, mult: 1.75, max: 12 },
+  { id: "tempering", name: "Reinforced Tempering", svgType: "flame", desc: "+5% chance failed strikes only stall", baseCost: 150, mult: 1.8, max: 12 },
+  { id: "merchantGuild", name: "Merchant Guild", svgType: "coin", desc: "+15% sell value & Armory passive gold", baseCost: 140, mult: 1.7, max: 15 },
+  { id: "autoBellows", name: "Auto-Bellows", svgType: "wind", desc: "+5 base Gold/sec passive forge yield", baseCost: 100, mult: 1.65, max: 20 }
+];
+
+function getCatalogIconSVG(type) {
+  switch (type) {
+    case "shield":
+      return `<svg class="w-4 h-4 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`;
+    case "spark":
+      return `<svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg>`;
+    case "flask":
+      return `<svg class="w-4 h-4 text-fuchsia-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6M10 3v5l-4.5 7.5A3 3 0 008.1 20h7.8a3 3 0 002.6-4.5L14 8V3"/></svg>`;
+    case "polish":
+      return `<svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 19 9 12 22 5 9 12 2"/></svg>`;
+    case "anvil":
+      return `<svg class="w-4 h-4 text-orange-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>`;
+    case "flame":
+      return `<svg class="w-4 h-4 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2c.5 3.5 3 5.5 3 9a5 5 0 01-10 0c0-2.5 1.5-4.5 3-6.5.5 2 2 3 2 3S11.5 5 12 2z"/></svg>`;
+    case "coin":
+      return `<svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.5h5M9.5 13.5h5" stroke-linecap="round"/></svg>`;
+    default:
+      return `<svg class="w-4 h-4 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.59 4.59A2 2 0 1111 8H2m10.59 11.41A2 2 0 1014 16H2m15.73-8.27A2.5 2.5 0 1119.5 12H2"/></svg>`;
+  }
+}
+
+const defaultState = () => ({
+  gold: 160,
+  xp: 0,
+  rank: 1,
+  activeTab: "Forge",
+  slots: [
+    { id: 1, polished: false },
+    { id: 1, polished: false },
+    { id: 1, polished: false }
+  ],
+  selectedSlot: 0,
+  armorySlots: [null, null],
+  armoryCarouselIndex: 0,
+  discoveredTiers: [1],
+  discoveredSecrets: [],
+  highestTier: 1,
+  consumables: {
+    wardSeal: 2,
+    starDust: 2,
+    voidVial: 1,
+    whetstone: 1
+  },
+  activeToggles: {
+    wardSeal: false,
+    starDust: false,
+    voidVial: false
+  },
+  upgrades: {
+    masterAnvil: 0,
+    tempering: 0,
+    merchantGuild: 0,
+    autoBellows: 0
+  },
+  arena: {
+    bossIndex: 0,
+    currentHp: ARENA_BOSSES[0].maxHp,
+    championIndex: 0,
+    autoClash: false
+  },
+  bountyIndex: 0,
+  soundEnabled: true
+});
+
+let state = loadState();
+let isForgingAnim = false;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    return sanitizeImportedState(parsed);
+  } catch (e) {
+    return defaultState();
+  }
+}
+
+function sanitizeImportedState(parsed) {
+  const base = defaultState();
+  const cleanSlots = Array.isArray(parsed.slots) && parsed.slots.length === 3
+    ? parsed.slots.map(s => (s && (typeof s.id === "number" && s.id >= 1 && s.id <= MAX_STANDARD_TIER) || (s && (SECRET_SWORDS[s.id] || isUltraSecretId(s.id)))) ? { id: s.id, polished: Boolean(s.polished) } : null)
+    : base.slots;
+
+  const cleanArmory = Array.isArray(parsed.armorySlots) && parsed.armorySlots.length >= 2 && parsed.armorySlots.length <= MAX_ARMORY_SLOTS
+    ? parsed.armorySlots.map(s => (s && (typeof s.id === "number" && s.id >= 1 && s.id <= MAX_STANDARD_TIER) || (s && (SECRET_SWORDS[s.id] || isUltraSecretId(s.id)))) ? { id: s.id, polished: Boolean(s.polished) } : null)
+    : base.armorySlots;
+
+  return {
+    ...base,
+    gold: Math.max(0, Number(parsed.gold) || 0),
+    xp: Math.max(0, Number(parsed.xp) || 0),
+    rank: Math.max(1, Number(parsed.rank) || 1),
+    activeTab: ["Forge", "Armory", "Arena", "Shop"].includes(parsed.activeTab) ? parsed.activeTab : "Forge",
+    slots: cleanSlots,
+    selectedSlot: Math.min(2, Math.max(0, Number(parsed.selectedSlot) || 0)),
+    armorySlots: cleanArmory,
+    armoryCarouselIndex: Math.min(cleanArmory.length, Math.max(0, Number(parsed.armoryCarouselIndex) || 0)),
+    discoveredTiers: Array.isArray(parsed.discoveredTiers) && parsed.discoveredTiers.length ? parsed.discoveredTiers : [1],
+    discoveredSecrets: Array.isArray(parsed.discoveredSecrets) ? parsed.discoveredSecrets.filter(k => SECRET_SWORDS[k] || isUltraSecretId(k)) : [],
+    highestTier: Math.min(MAX_STANDARD_TIER, Math.max(1, Number(parsed.highestTier) || 1)),
+    consumables: { ...base.consumables, ...(parsed.consumables || {}) },
+    activeToggles: { ...base.activeToggles, ...(parsed.activeToggles || {}) },
+    upgrades: { ...base.upgrades, ...(parsed.upgrades || {}) },
+    arena: { ...base.arena, ...(parsed.arena || {}) },
+    bountyIndex: Math.max(0, Number(parsed.bountyIndex) || 0),
+    soundEnabled: parsed.soundEnabled !== undefined ? Boolean(parsed.soundEnabled) : true
+  };
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+  } catch (e) {}
+}
+
+function formatNumber(num) {
+  if (num >= 1_000_000_000) return (num / 1_000_000_000).toFixed(2).replace(/\.00$/, "") + "B";
+  if (num >= 1_000_000) return (num / 1_000_000).toFixed(2).replace(/\.00$/, "") + "M";
+  if (num >= 10_000) return (num / 1_000).toFixed(1).replace(/\.0$/, "") + "K";
+  return Math.floor(num).toLocaleString();
+}
+
+function addXp(amount) {
+  state.xp += amount;
+  const needed = state.rank * 100;
+  if (state.xp >= needed) {
+    state.xp -= needed;
+    state.rank += 1;
+    showToast(`RANK UP — MASTER SMITH LV.${state.rank}`, "success");
+  }
+}
+
+function getEffectiveSellValue(item) {
+  if (!item) return 0;
+  const meta = getSwordMeta(item.id);
+  const guildMult = 1 + state.upgrades.merchantGuild * 0.15;
+  const polishMult = item.polished ? 2 : 1;
+  return Math.round(meta.sellValue * guildMult * polishMult);
+}
+
+function getEffectiveSuccessChance(item) {
+  if (!item) return 0;
+  const meta = getSwordMeta(item.id);
+  if (!meta.isSecret && meta.id >= MAX_STANDARD_TIER) return 100;
+  const anvilBonus = state.upgrades.masterAnvil * 2;
+  const dustBonus = state.activeToggles.starDust ? 15 : 0;
+  return Math.min(99, meta.chance + anvilBonus + dustBonus);
+}
+
+function getSecretMutationChance(item = null) {
+  let base = 0.05;
+  if (item) {
+    const meta = getSwordMeta(item.id);
+    if (!meta.isSecret) {
+      const progress = (meta.id - 1) / Math.max(1, MAX_STANDARD_TIER - 1);
+      base = 0.05 + progress * 0.55;
+    }
+  }
+  if (state.activeToggles.voidVial) {
+    base *= 3.5;
+  }
+  return Number(base.toFixed(2));
+}
+
+function getPassiveGoldPerSec() {
+  const guildMult = 1 + state.upgrades.merchantGuild * 0.15;
+  const bellowsBase = state.upgrades.autoBellows * 5;
+  let armoryYield = 0;
+  state.armorySlots.forEach(item => {
+    if (item) {
+      const meta = getSwordMeta(item.id);
+      armoryYield += meta.passiveYield;
+    }
+  });
+  return Math.round((bellowsBase + armoryYield) * guildMult);
+}
+
+function getNewSwordCost() {
+  const activeCount = state.slots.filter(s => s !== null).length;
+  return activeCount === 0 ? 0 : 10;
+}
+
+function getUpgradeCost(upg) {
+  const lvl = state.upgrades[upg.id] || 0;
+  return Math.round(upg.baseCost * Math.pow(upg.mult, lvl));
+}
+
+function fnv1aHash(str) {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) {
+    hash ^= str.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return (hash >>> 0).toString(16).padStart(8, "0").toUpperCase();
+}
+
+function encodeSaveString(gameState) {
+  const payloadObj = {
+    v: 1,
+    ts: Date.now(),
+    data: gameState
+  };
+  const jsonStr = JSON.stringify(payloadObj);
+  const checksum = fnv1aHash(jsonStr);
+  const envelope = JSON.stringify({ c: checksum, p: payloadObj });
+
+  const utf8Bytes = new TextEncoder().encode(envelope);
+  let binary = "";
+  for (let i = 0; i < utf8Bytes.length; i++) {
+    binary += String.fromCharCode(utf8Bytes[i]);
+  }
+  const b64 = btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return {
+    code: `BF1:${b64}`,
+    checksum
+  };
+}
+
+function decodeSaveString(rawInput) {
+  const trimmed = (rawInput || "").trim();
+  if (!trimmed) {
+    return { valid: false, error: "Paste an encoded BF1:... string to verify." };
+  }
+
+  try {
+
+    if (trimmed.startsWith("{")) {
+      const parsedRaw = JSON.parse(trimmed);
+      const candidate = parsedRaw.data ? parsedRaw.data : parsedRaw;
+      const sanitized = sanitizeImportedState(candidate);
+      return { valid: true, state: sanitized, checksum: "RAW-JSON" };
+    }
+
+    if (!trimmed.startsWith("BF1:")) {
+      return { valid: false, error: "Invalid header: Save string must begin with 'BF1:'" };
+    }
+
+    let b64 = trimmed.slice(4).replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4 !== 0) b64 += "=";
+
+    const binary = atob(b64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    const envelopeStr = new TextDecoder().decode(bytes);
+    const envelope = JSON.parse(envelopeStr);
+
+    if (!envelope || !envelope.c || !envelope.p || !envelope.p.data) {
+      return { valid: false, error: "Corrupted save structure." };
+    }
+
+    const expectedChecksum = fnv1aHash(JSON.stringify(envelope.p));
+    if (expectedChecksum !== envelope.c) {
+      return { valid: false, error: `Checksum mismatch (${envelope.c} != ${expectedChecksum}). Save data altered.` };
+    }
+
+    const sanitized = sanitizeImportedState(envelope.p.data);
+    return { valid: true, state: sanitized, checksum: envelope.c };
+  } catch (err) {
+    return { valid: false, error: "Unable to decode Base64/JSON payload." };
+  }
+}
+
+const els = {
+  appRoot: document.getElementById("appRoot"),
+  goldDisplay: document.getElementById("goldDisplay"),
+  passiveIncomeBadge: document.getElementById("passiveIncomeBadge"),
+  smithRankDisplay: document.getElementById("smithRankDisplay"),
+  bestTierDisplay: document.getElementById("bestTierDisplay"),
+  codexCountBadge: document.getElementById("codexCountBadge"),
+  anomalyFlashOverlay: document.getElementById("anomalyFlashOverlay"),
+  anomalyRevealTitle: document.getElementById("anomalyRevealTitle"),
+  anomalyRevealOdds: document.getElementById("anomalyRevealOdds"),
+  toastBanner: document.getElementById("toastBanner"),
+  soundOnIcon: document.getElementById("soundOnIcon"),
+  soundOffIcon: document.getElementById("soundOffIcon"),
+
+  swordInfoCard: document.getElementById("swordInfoCard"),
+  tierBadge: document.getElementById("tierBadge"),
+  rarityLabel: document.getElementById("rarityLabel"),
+  polishTag: document.getElementById("polishTag"),
+  swordNameDisplay: document.getElementById("swordNameDisplay"),
+  swordPowerDisplay: document.getElementById("swordPowerDisplay"),
+  secretChanceDisplay: document.getElementById("secretChanceDisplay"),
+  successChanceDisplay: document.getElementById("successChanceDisplay"),
+  sellValueDisplay: document.getElementById("sellValueDisplay"),
+  swordAuraGlow: document.getElementById("swordAuraGlow"),
+  quickVaultBtn: document.getElementById("quickVaultBtn"),
+  activeSwordStage: document.getElementById("activeSwordStage"),
+  emptySlotPrompt: document.getElementById("emptySlotPrompt"),
+  hammerOverlay: document.getElementById("hammerOverlay"),
+  toggleSafeCharmBtn: document.getElementById("toggleSafeCharmBtn"),
+  safeCharmCount: document.getElementById("safeCharmCount"),
+  toggleLuckyFluxBtn: document.getElementById("toggleLuckyFluxBtn"),
+  luckyFluxCount: document.getElementById("luckyFluxCount"),
+  toggleAnomalyVialBtn: document.getElementById("toggleAnomalyVialBtn"),
+  anomalyVialCount: document.getElementById("anomalyVialCount"),
+  slotsContainer: document.getElementById("slotsContainer"),
+  primaryActionBtn: document.getElementById("primaryActionBtn"),
+  primaryBtnLabel: document.getElementById("primaryBtnLabel"),
+  primaryBtnSub: document.getElementById("primaryBtnSub"),
+  secondaryActionBtn: document.getElementById("secondaryActionBtn"),
+  secondaryBtnLabel: document.getElementById("secondaryBtnLabel"),
+  secondaryBtnSub: document.getElementById("secondaryBtnSub"),
+
+  armoryYieldDisplay: document.getElementById("armoryYieldDisplay"),
+  armoryCarouselStage: document.getElementById("armoryCarouselStage"),
+  armoryPipsContainer: document.getElementById("armoryPipsContainer"),
+  armoryActionDeck: document.getElementById("armoryActionDeck"),
+
+  arenaSwordIcon: document.getElementById("arenaSwordIcon"),
+  arenaSwordName: document.getElementById("arenaSwordName"),
+  arenaSwordStats: document.getElementById("arenaSwordStats"),
+  bossStageBadge: document.getElementById("bossStageBadge"),
+  bossNameDisplay: document.getElementById("bossNameDisplay"),
+  monsterSvgContainer: document.getElementById("monsterSvgContainer"),
+  slashEffectOverlay: document.getElementById("slashEffectOverlay"),
+  bossHpText: document.getElementById("bossHpText"),
+  bossRewardText: document.getElementById("bossRewardText"),
+  bossHpBar: document.getElementById("bossHpBar"),
+  toggleAutoClashBtn: document.getElementById("toggleAutoClashBtn"),
+  autoClashDot: document.getElementById("autoClashDot"),
+  bountyRewardBadge: document.getElementById("bountyRewardBadge"),
+  bountyDescText: document.getElementById("bountyDescText"),
+  claimBountyBtn: document.getElementById("claimBountyBtn"),
+
+  shopConsumablesGrid: document.getElementById("shopConsumablesGrid"),
+  shopUpgradesList: document.getElementById("shopUpgradesList"),
+
+  codexModal: document.getElementById("codexModal"),
+  codexGrid: document.getElementById("codexGrid"),
+  secretCodexGrid: document.getElementById("secretCodexGrid"),
+  codexProgressText: document.getElementById("codexProgressText"),
+
+  saveModal: document.getElementById("saveModal"),
+  exportCodeOutput: document.getElementById("exportCodeOutput"),
+  exportChecksumBadge: document.getElementById("exportChecksumBadge"),
+  copyBtnText: document.getElementById("copyBtnText"),
+  importCodeInput: document.getElementById("importCodeInput"),
+  importPreviewBox: document.getElementById("importPreviewBox"),
+  applyImportSaveBtn: document.getElementById("applyImportSaveBtn")
+};
+
+let toastTimer = null;
+function showToast(text, style = "success") {
+  clearTimeout(toastTimer);
+  const banner = els.toastBanner;
+  banner.textContent = text;
+  banner.className = "fixed top-14 left-1/2 z-40 px-4 py-1.5 rounded-full font-extrabold text-xs tracking-wide shadow-2xl border backdrop-blur-md pointer-events-none whitespace-nowrap toast-active";
+
+  if (style === "success") {
+    banner.classList.add("bg-emerald-950/95", "border-emerald-400/60", "text-emerald-200");
+  } else if (style === "secret") {
+    banner.classList.add("bg-fuchsia-950/95", "border-fuchsia-400", "text-fuchsia-200");
+  } else if (style === "shatter") {
+    banner.classList.add("bg-rose-950/95", "border-rose-500/60", "text-rose-200");
+  } else if (style === "protected") {
+    banner.classList.add("bg-sky-950/95", "border-sky-400/60", "text-sky-200");
+  } else {
+    banner.classList.add("bg-amber-950/95", "border-amber-400/60", "text-amber-200");
+  }
+
+  void banner.offsetWidth;
+  toastTimer = setTimeout(() => {
+    banner.classList.add("hidden");
+  }, 1800);
+}
+
+function switchTab(tabName) {
+  sfx.playClick();
+  state.activeTab = tabName;
+  saveState();
+  renderUI();
+}
+
+function renderUI() {
+  sfx.enabled = state.soundEnabled;
+  els.soundOnIcon.classList.toggle("hidden", !state.soundEnabled);
+  els.soundOffIcon.classList.toggle("hidden", state.soundEnabled);
+
+  const passiveRate = getPassiveGoldPerSec();
+  els.goldDisplay.textContent = formatNumber(state.gold);
+  els.passiveIncomeBadge.textContent = `+${formatNumber(passiveRate)}/s`;
+  els.smithRankDisplay.textContent = state.rank;
+  els.bestTierDisplay.textContent = `T${state.highestTier}`;
+
+  const totalDiscovered = state.discoveredTiers.length + state.discoveredSecrets.length;
+  els.codexCountBadge.textContent = `${totalDiscovered}/${TOTAL_CODEX_BLADES}`;
+
+  ["Forge", "Armory", "Arena", "Shop"].forEach(t => {
+    const sec = document.getElementById(`tab${t}`);
+    if (sec) sec.classList.toggle("hidden", state.activeTab !== t);
+  });
+
+  document.querySelectorAll(".nav-tab-btn").forEach(btn => {
+    const isActive = btn.dataset.tab === state.activeTab;
+    btn.className = `nav-tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl border font-bold transition ${
+      isActive
+        ? "bg-amber-500/15 border-amber-400/45 text-amber-300 shadow-inner"
+        : "bg-[#111116] border-transparent text-zinc-500 hover:text-zinc-300"
+    }`;
+  });
+
+  if (state.activeTab === "Forge") renderForgeTab();
+  if (state.activeTab === "Armory") renderArmoryTab();
+  if (state.activeTab === "Arena") renderArenaTab();
+  if (state.activeTab === "Shop") renderShopTab();
+}
+
+function renderForgeTab() {
+  const currentItem = state.slots[state.selectedSlot];
+
+  els.slotsContainer.innerHTML = state.slots.map((item, idx) => {
+    const isSelected = idx === state.selectedSlot;
+    const meta = item ? getSwordMeta(item.id) : null;
+    return `
+      <button onclick="selectSlot(${idx})"
+        class="relative h-20 rounded-xl border transition-all flex flex-col items-center justify-center p-1.5 active:scale-95 ${
+          isSelected
+            ? "bg-gradient-to-b from-[#231d19] to-[#141215] border-amber-400/80 shadow-[0_0_16px_rgba(245,158,11,0.2)]"
+            : "bg-[#111116]/90 border-white/10 opacity-80"
+        }">
+        <span class="font-mono-num absolute top-1 left-2 text-[9px] font-bold text-zinc-500">0${idx + 1}</span>
+        ${
+          meta
+            ? `
+              <span class="font-mono-num absolute top-1 right-1.5 px-1.5 py-0.2 rounded text-[8px] font-bold ${
+                meta.isSecret
+                  ? "bg-fuchsia-950 text-fuchsia-300 border border-fuchsia-400/50"
+                  : "bg-black/60 text-amber-300 border border-amber-500/20"
+              }">
+                ${meta.isSecret ? meta.id : `T${meta.id}`}
+              </span>
+              <div class="w-11 h-11 mt-1">${getSwordSVG(meta.id)}</div>
+              <span class="text-[9px] font-semibold ${meta.isSecret ? "text-fuchsia-200" : "text-zinc-300"} truncate w-full text-center mt-0.5">${meta.name}</span>
+            `
+            : `
+              <div class="w-7 h-7 rounded-lg border border-dashed border-zinc-700 flex items-center justify-center text-zinc-500">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
+              </div>
+              <span class="text-[9px] font-medium text-zinc-500 mt-1">Empty</span>
+            `
+        }
+      </button>
+    `;
+  }).join("");
+
+  if (state.consumables.wardSeal <= 0) state.activeToggles.wardSeal = false;
+  if (state.consumables.starDust <= 0) state.activeToggles.starDust = false;
+  if (state.consumables.voidVial <= 0) state.activeToggles.voidVial = false;
+
+  els.safeCharmCount.textContent = `x${state.consumables.wardSeal}`;
+  els.luckyFluxCount.textContent = `x${state.consumables.starDust}`;
+  els.anomalyVialCount.textContent = `x${state.consumables.voidVial}`;
+
+  if (!currentItem) {
+    els.swordInfoCard.classList.add("opacity-55");
+    els.tierBadge.textContent = "EMPTY";
+    els.tierBadge.className = "font-mono-num px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-zinc-800 text-zinc-400";
+    els.rarityLabel.textContent = "No Blade";
+    els.polishTag.classList.add("hidden");
+    els.swordNameDisplay.textContent = "Empty Anvil";
+    els.swordPowerDisplay.textContent = "0";
+    els.secretChanceDisplay.textContent = `${getSecretMutationChance(null)}%`;
+    els.successChanceDisplay.textContent = "--";
+    els.sellValueDisplay.textContent = "--";
+
+    els.quickVaultBtn.classList.add("hidden");
+    els.activeSwordStage.classList.add("hidden");
+    els.emptySlotPrompt.classList.remove("hidden");
+    els.swordAuraGlow.style.backgroundColor = "rgba(113, 113, 122, 0.08)";
+
+    const craftCost = getNewSwordCost();
+    els.primaryActionBtn.disabled = state.gold < craftCost || isForgingAnim;
+    els.primaryBtnLabel.textContent = "FORGE NEW BLADE";
+    els.primaryBtnSub.textContent = craftCost === 0 ? "Tier 1 Rusty Dagger (FREE)" : `Tier 1 Rusty Dagger (${craftCost}G)`;
+
+    els.secondaryActionBtn.disabled = true;
+    els.secondaryBtnLabel.textContent = "EMPTY";
+    els.secondaryBtnSub.textContent = "---";
+
+    [els.toggleSafeCharmBtn, els.toggleLuckyFluxBtn, els.toggleAnomalyVialBtn].forEach(b => {
+      b.classList.add("opacity-40", "pointer-events-none");
+    });
+    return;
+  }
+
+  const meta = getSwordMeta(currentItem.id);
+  const isMaxStandard = !meta.isSecret && meta.id >= MAX_STANDARD_TIER;
+  const effectiveChance = getEffectiveSuccessChance(currentItem);
+  const anomalyOdds = getSecretMutationChance(currentItem);
+  const sellVal = getEffectiveSellValue(currentItem);
+
+  els.swordInfoCard.classList.remove("opacity-55");
+  els.tierBadge.textContent = meta.tierLabel;
+  els.tierBadge.className = meta.isSecret
+    ? "font-mono-num px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-400/50"
+    : "font-mono-num px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30";
+  els.rarityLabel.textContent = meta.rarity;
+  els.polishTag.classList.toggle("hidden", !currentItem.polished);
+  els.swordNameDisplay.textContent = meta.name;
+  els.swordPowerDisplay.textContent = formatNumber(meta.power);
+  els.secretChanceDisplay.textContent = meta.isSecret ? "AWAKENED" : `${anomalyOdds}%`;
+  els.successChanceDisplay.textContent = isMaxStandard ? "MAX" : `${effectiveChance}%`;
+  els.successChanceDisplay.className = `font-mono-num text-xs sm:text-sm font-bold ${
+    effectiveChance >= 70 ? "text-emerald-400" : effectiveChance >= 40 ? "text-amber-400" : "text-rose-400"
+  }`;
+  els.sellValueDisplay.textContent = `${formatNumber(sellVal)}G`;
+
+  const hasFreeArmory = state.armorySlots.some(s => s === null);
+  els.quickVaultBtn.classList.toggle("hidden", !hasFreeArmory);
+
+  els.emptySlotPrompt.classList.add("hidden");
+  els.activeSwordStage.classList.remove("hidden");
+  els.activeSwordStage.innerHTML = getSwordSVG(meta.id);
+  els.swordAuraGlow.style.backgroundColor = meta.glow;
+
+  const toggleConfigs = [
+    { btn: els.toggleSafeCharmBtn, active: state.activeToggles.wardSeal, border: "border-sky-400/70 bg-sky-950/50" },
+    { btn: els.toggleLuckyFluxBtn, active: state.activeToggles.starDust, border: "border-emerald-400/70 bg-emerald-950/50" },
+    { btn: els.toggleAnomalyVialBtn, active: state.activeToggles.voidVial, border: "border-fuchsia-400/70 bg-fuchsia-950/50" }
+  ];
+  toggleConfigs.forEach(cfg => {
+    cfg.btn.className = `flex flex-col justify-between px-2.5 py-1.5 rounded-xl border text-left transition active:scale-[0.97] ${
+      isMaxStandard ? "opacity-40 pointer-events-none bg-[#131318] border-white/10" :
+      cfg.active ? cfg.border : "bg-[#131318] border-white/10"
+    }`;
+  });
+
+  if (isMaxStandard) {
+    els.primaryActionBtn.disabled = true;
+    els.primaryBtnLabel.textContent = "MAX TIER REACHED";
+    els.primaryBtnSub.textContent = "Celestial Perfection";
+  } else {
+    els.primaryActionBtn.disabled = isForgingAnim;
+    els.primaryBtnLabel.textContent = meta.isSecret ? "TEMPER ANOMALY" : "STRIKE ANVIL";
+    els.primaryBtnSub.textContent = meta.isSecret
+      ? `Empower Valuation (${effectiveChance}%)`
+      : `Forge Tier ${meta.id + 1} (${effectiveChance}%)`;
+  }
+
+  els.secondaryActionBtn.disabled = isForgingAnim;
+  els.secondaryBtnLabel.textContent = "SELL BLADE";
+  els.secondaryBtnSub.textContent = `+${formatNumber(sellVal)}G`;
+}
+
+let carouselDragOffset = 0;
+let isDraggingCarousel = false;
+let dragStartX = 0;
+
+function getTotalCarouselItems() {
+
+  return state.armorySlots.length < MAX_ARMORY_SLOTS
+    ? state.armorySlots.length + 1
+    : state.armorySlots.length;
+}
+
+function setCarouselIndex(newIdx) {
+  const total = getTotalCarouselItems();
+  state.armoryCarouselIndex = Math.max(0, Math.min(total - 1, newIdx));
+  carouselDragOffset = 0;
+  saveState();
+  renderArmoryTab();
+}
+
+function updateCarouselTransforms() {
+  const cards = els.armoryCarouselStage.querySelectorAll(".carousel-card");
+  const activeIdx = state.armoryCarouselIndex;
+  const dragDeltaIdx = carouselDragOffset / 135;
+
+  cards.forEach((card, idx) => {
+    const offset = idx - activeIdx + dragDeltaIdx;
+    const absOffset = Math.abs(offset);
+
+    if (absOffset > 2.6) {
+      card.style.opacity = "0";
+      card.style.pointerEvents = "none";
+      return;
+    }
+
+    const translateX = offset * 128;
+    const translateZ = -absOffset * 85;
+    const rotateY = Math.max(-38, Math.min(38, offset * -22));
+    const scale = Math.max(0.68, 1 - absOffset * 0.16);
+    const opacity = Math.max(0.25, 1 - absOffset * 0.34);
+    const zIndex = Math.round(30 - absOffset * 10);
+
+    card.style.transform = `translate(-50%, -50%) translate3d(${translateX}px, 0px, ${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`;
+    card.style.opacity = opacity.toFixed(2);
+    card.style.zIndex = zIndex;
+    card.style.pointerEvents = absOffset < 0.45 ? "auto" : "auto";
+  });
+}
+
+function renderArmoryTab() {
+  const yieldPerSec = getPassiveGoldPerSec();
+  els.armoryYieldDisplay.textContent = `+${formatNumber(yieldPerSec)} G/s`;
+
+  const totalCards = getTotalCarouselItems();
+  if (state.armoryCarouselIndex >= totalCards) {
+    state.armoryCarouselIndex = Math.max(0, totalCards - 1);
+  }
+
+  let cardsHtml = "";
+  for (let i = 0; i < totalCards; i++) {
+    const isLockedExpansion = i === state.armorySlots.length;
+    const isCenter = i === state.armoryCarouselIndex;
+
+    if (isLockedExpansion) {
+      const unlockCost = ARMORY_SLOT_COSTS[i] || 400000;
+      cardsHtml += `
+        <div data-cidx="${i}" onclick="setCarouselIndex(${i})"
+          class="carousel-card w-44 h-52 rounded-2xl bg-gradient-to-b from-[#1c1815] to-[#0f0e12] border ${
+            isCenter ? "border-amber-400/70 shadow-[0_0_28px_rgba(245,158,11,0.22)]" : "border-white/10"
+          } p-3 flex flex-col items-center justify-between text-center cursor-pointer">
+          <span class="font-mono-num text-[10px] font-bold uppercase tracking-widest text-amber-400/80">VAULT #0${i + 1}</span>
+          <div class="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-400/30 flex items-center justify-center text-amber-400">
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0110 0v4"/>
+            </svg>
+          </div>
+          <div>
+            <div class="font-display text-xs font-black text-zinc-100">LOCKED PEDESTAL</div>
+            <div class="font-mono-num text-[11px] font-bold text-amber-300 mt-0.5">${formatNumber(unlockCost)}G</div>
+          </div>
+        </div>
+      `;
+    } else {
+      const item = state.armorySlots[i];
+      if (!item) {
+        cardsHtml += `
+          <div data-cidx="${i}" onclick="setCarouselIndex(${i})"
+            class="carousel-card w-44 h-52 rounded-2xl bg-gradient-to-b from-[#16161f] to-[#0d0d12] border ${
+              isCenter ? "border-indigo-400/70 shadow-[0_0_28px_rgba(99,102,241,0.2)]" : "border-white/10"
+            } p-3 flex flex-col items-center justify-between text-center cursor-pointer">
+            <span class="font-mono-num text-[10px] font-bold uppercase tracking-widest text-zinc-500">VAULT #0${i + 1}</span>
+            <div class="w-14 h-14 rounded-2xl border border-dashed border-indigo-400/35 flex items-center justify-center text-indigo-400/60">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 5v14M5 12h14" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div>
+              <div class="font-display text-xs font-bold text-zinc-300">EMPTY PEDESTAL</div>
+              <div class="text-[10px] text-zinc-500 mt-0.5">Ready for Storage</div>
+            </div>
+          </div>
+        `;
+      } else {
+        const meta = getSwordMeta(item.id);
+        const guildMult = 1 + state.upgrades.merchantGuild * 0.15;
+        const passiveIncome = Math.round(meta.passiveYield * guildMult);
+        cardsHtml += `
+          <div data-cidx="${i}" onclick="setCarouselIndex(${i})"
+            class="carousel-card w-44 h-52 rounded-2xl bg-gradient-to-b ${
+              meta.isSecret ? "from-[#251329] to-[#100c14]" : "from-[#1c1a24] to-[#0f0f15]"
+            } border ${
+              isCenter
+                ? (meta.isSecret ? "border-fuchsia-400 shadow-[0_0_30px_rgba(217,70,239,0.3)]" : "border-amber-400/75 shadow-[0_0_26px_rgba(245,158,11,0.2)]")
+                : "border-white/10"
+            } p-3 flex flex-col items-center justify-between text-center cursor-pointer">
+            <div class="w-full flex items-center justify-between font-mono-num text-[9px] font-bold">
+              <span class="text-zinc-500">#0${i + 1}</span>
+              <span class="${meta.isSecret ? "text-fuchsia-300" : "text-amber-300"}">${meta.isSecret ? meta.id : `T${meta.id}`}</span>
+            </div>
+            <div class="w-24 h-24 flex items-center justify-center">${getSwordSVG(meta.id)}</div>
+            <div class="w-full">
+              <div class="font-display text-xs font-bold text-zinc-100 truncate">${meta.name}</div>
+              <div class="font-mono-num text-[10px] font-bold text-emerald-400 mt-0.5">+${formatNumber(passiveIncome)} G/s</div>
+            </div>
+          </div>
+        `;
+      }
+    }
+  }
+
+  els.armoryCarouselStage.innerHTML = cardsHtml;
+  updateCarouselTransforms();
+
+  els.armoryPipsContainer.innerHTML = Array.from({ length: totalCards }).map((_, idx) => {
+    const active = idx === state.armoryCarouselIndex;
+    return `<button onclick="setCarouselIndex(${idx})" aria-label="Vault ${idx + 1}" class="h-1.5 rounded-full transition-all ${
+      active ? "w-5 bg-amber-400" : "w-1.5 bg-zinc-700"
+    }"></button>`;
+  }).join("");
+
+  const activeIdx = state.armoryCarouselIndex;
+  if (activeIdx === state.armorySlots.length) {
+    const unlockCost = ARMORY_SLOT_COSTS[activeIdx] || 400000;
+    const canAfford = state.gold >= unlockCost;
+    els.armoryActionDeck.innerHTML = `
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <div class="text-xs font-extrabold text-amber-300">Expand Royal Armory (#0${activeIdx + 1})</div>
+          <div class="text-[10px] text-zinc-400">Permanently adds a safe display pedestal</div>
+        </div>
+        <button onclick="buyArmorySlot()" ${!canAfford ? "disabled" : ""}
+          class="px-3.5 py-2.5 rounded-xl btn-gold-action text-zinc-950 font-black text-xs shrink-0">
+          Unlock (${formatNumber(unlockCost)}G)
+        </button>
+      </div>
+    `;
+  } else {
+    const item = state.armorySlots[activeIdx];
+    if (!item) {
+      const forgeBlade = state.slots[state.selectedSlot];
+      if (forgeBlade) {
+        const meta = getSwordMeta(forgeBlade.id);
+        els.armoryActionDeck.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[10px] uppercase tracking-wider text-indigo-300 font-bold">Pedestal #0${activeIdx + 1} Available</div>
+              <div class="text-xs font-bold text-zinc-200 truncate">Store Active: ${meta.name}</div>
+            </div>
+            <button onclick="storeInArmory(${state.selectedSlot}, ${activeIdx})"
+              class="px-3.5 py-2.5 rounded-xl bg-indigo-500 text-white font-extrabold text-xs shrink-0 active:scale-95">
+              Deposit Blade
+            </button>
+          </div>
+        `;
+      } else {
+        els.armoryActionDeck.innerHTML = `
+          <div class="text-center py-1">
+            <div class="text-xs font-bold text-zinc-300">Pedestal #0${activeIdx + 1} is Empty</div>
+            <div class="text-[10px] text-zinc-500">Select an active blade in the Forge to deposit it here safely</div>
+          </div>
+        `;
+      }
+    } else {
+      const meta = getSwordMeta(item.id);
+      els.armoryActionDeck.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="font-mono-num text-[10px] font-bold ${meta.isSecret ? "text-fuchsia-300" : "text-amber-300"}">ATK ${formatNumber(meta.power)}</span>
+              <span class="text-zinc-600">|</span>
+              <span class="font-mono-num text-[10px] text-zinc-400">Val ${formatNumber(getEffectiveSellValue(item))}G</span>
+            </div>
+            <div class="text-[10px] text-zinc-400 truncate mt-0.5">${meta.passiveDesc}</div>
+          </div>
+          <button onclick="withdrawFromArmory(${activeIdx})"
+            class="px-3.5 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold text-xs shrink-0 active:scale-95">
+            Equip to Anvil
+          </button>
+        </div>
+      `;
+    }
+  }
+}
+
+function setupCarouselGestures() {
+  const stage = els.armoryCarouselStage;
+
+  const onStart = (clientX) => {
+    isDraggingCarousel = true;
+    dragStartX = clientX;
+    carouselDragOffset = 0;
+    stage.querySelectorAll(".carousel-card").forEach(c => c.classList.add("dragging"));
+  };
+
+  const onMove = (clientX) => {
+    if (!isDraggingCarousel) return;
+    carouselDragOffset = clientX - dragStartX;
+    updateCarouselTransforms();
+  };
+
+  const onEnd = () => {
+    if (!isDraggingCarousel) return;
+    isDraggingCarousel = false;
+    stage.querySelectorAll(".carousel-card").forEach(c => c.classList.remove("dragging"));
+
+    const stepsMoved = Math.round(-carouselDragOffset / 95);
+    if (stepsMoved !== 0) {
+      sfx.playClick();
+      setCarouselIndex(state.armoryCarouselIndex + stepsMoved);
+    } else {
+      carouselDragOffset = 0;
+      updateCarouselTransforms();
+    }
+  };
+
+  stage.addEventListener("touchstart", (e) => {
+    if (e.touches.length === 1) onStart(e.touches[0].clientX);
+  }, { passive: true });
+
+  stage.addEventListener("touchmove", (e) => {
+    if (isDraggingCarousel && e.touches.length === 1) {
+      onMove(e.touches[0].clientX);
+    }
+  }, { passive: true });
+
+  stage.addEventListener("touchend", onEnd);
+  stage.addEventListener("mousedown", (e) => onStart(e.clientX));
+  window.addEventListener("mousemove", (e) => onMove(e.clientX));
+  window.addEventListener("mouseup", onEnd);
+}
+
+window.storeInArmory = function(forgeIdx, targetArmoryIdx = null) {
+  const item = state.slots[forgeIdx];
+  if (!item) return;
+
+  const slotIdx = targetArmoryIdx !== null && state.armorySlots[targetArmoryIdx] === null
+    ? targetArmoryIdx
+    : state.armorySlots.findIndex(s => s === null);
+
+  if (slotIdx === -1) {
+    showToast("Armory is full — unlock another pedestal", "shatter");
+    return;
+  }
+  sfx.playClick();
+  state.armorySlots[slotIdx] = item;
+  state.armoryCarouselIndex = slotIdx;
+  state.slots[forgeIdx] = null;
+  showToast(`Stored in Vault #0${slotIdx + 1}`, "protected");
+  saveState();
+  renderUI();
+};
+
+window.withdrawFromArmory = function(armoryIdx) {
+  const item = state.armorySlots[armoryIdx];
+  if (!item) return;
+  let targetForgeIdx = state.slots[state.selectedSlot] === null
+    ? state.selectedSlot
+    : state.slots.findIndex(s => s === null);
+
+  if (targetForgeIdx === -1) {
+    showToast("All 3 Forge Slots are full", "shatter");
+    return;
+  }
+  sfx.playClick();
+  state.slots[targetForgeIdx] = item;
+  state.selectedSlot = targetForgeIdx;
+  state.armorySlots[armoryIdx] = null;
+  state.activeTab = "Forge";
+  showToast("Equipped blade onto Anvil", "gold");
+  saveState();
+  renderUI();
+};
+
+window.buyArmorySlot = function() {
+  if (state.armorySlots.length >= MAX_ARMORY_SLOTS) return;
+  const cost = ARMORY_SLOT_COSTS[state.armorySlots.length];
+  if (state.gold < cost) {
+    showToast("Insufficient treasury gold", "shatter");
+    return;
+  }
+  state.gold -= cost;
+  state.armorySlots.push(null);
+  state.armoryCarouselIndex = state.armorySlots.length - 1;
+  sfx.playCoin();
+  showToast(`Vault Pedestal #0${state.armorySlots.length} Unlocked`, "success");
+  saveState();
+  renderUI();
+};
+
+function getOwnedSwordsList() {
+  const list = [];
+  state.slots.forEach((item, idx) => {
+    if (item) list.push({ source: "Forge", slotNum: idx + 1, item, meta: getSwordMeta(item.id) });
+  });
+  state.armorySlots.forEach((item, idx) => {
+    if (item) list.push({ source: "Armory", slotNum: idx + 1, item, meta: getSwordMeta(item.id) });
+  });
+  list.sort((a, b) => b.meta.power - a.meta.power);
+  return list;
+}
+
+function renderArenaTab() {
+  const owned = getOwnedSwordsList();
+  if (owned.length > 0 && (state.arena.championIndex >= owned.length || state.arena.championIndex < 0)) {
+    state.arena.championIndex = 0;
+  }
+
+  const champ = owned[state.arena.championIndex] || null;
+  if (champ) {
+    els.arenaSwordIcon.innerHTML = getSwordSVG(champ.meta.id);
+    els.arenaSwordName.textContent = `${champ.meta.name} (${champ.source} #${champ.slotNum})`;
+    els.arenaSwordStats.textContent = `ATK: ${formatNumber(champ.meta.power)} | CRIT: ${15 + champ.meta.critBonus}%`;
+  } else {
+    els.arenaSwordIcon.innerHTML = `<span class="text-[10px] text-zinc-500">NONE</span>`;
+    els.arenaSwordName.textContent = "No Blade Equipped";
+    els.arenaSwordStats.textContent = "Forge a blade first";
+  }
+
+  const boss = ARENA_BOSSES[state.arena.bossIndex] || ARENA_BOSSES[0];
+  if (state.arena.currentHp <= 0 || state.arena.currentHp > boss.maxHp) {
+    state.arena.currentHp = boss.maxHp;
+  }
+
+  els.bossStageBadge.textContent = `BOSS ${boss.id}/${ARENA_BOSSES.length}`;
+  els.bossNameDisplay.textContent = boss.name;
+  els.monsterSvgContainer.innerHTML = getMonsterSVG(boss);
+  els.bossHpText.textContent = `${formatNumber(state.arena.currentHp)} / ${formatNumber(boss.maxHp)}`;
+  els.bossRewardText.textContent = `${formatNumber(boss.reward)}G`;
+  const pct = Math.max(0, Math.min(100, (state.arena.currentHp / boss.maxHp) * 100));
+  els.bossHpBar.style.width = `${pct}%`;
+
+  els.toggleAutoClashBtn.className = `col-span-4 py-2.5 rounded-xl border font-bold text-[10px] uppercase tracking-wider flex items-center justify-center gap-1.5 active:scale-95 transition ${
+    state.arena.autoClash
+      ? "bg-emerald-950/70 border-emerald-400/50 text-emerald-300"
+      : "bg-zinc-900 border-white/10 text-zinc-400"
+  }`;
+  els.autoClashDot.className = `w-2 h-2 rounded-full ${state.arena.autoClash ? "bg-emerald-400 animate-pulse" : "bg-zinc-600"}`;
+
+  const bounty = GUILD_BOUNTIES[state.bountyIndex % GUILD_BOUNTIES.length];
+  const scaleMult = Math.pow(3.5, Math.floor(state.bountyIndex / GUILD_BOUNTIES.length));
+  const bountyGold = Math.round(bounty.reward * scaleMult);
+  els.bountyRewardBadge.textContent = `+${formatNumber(bountyGold)}G`;
+  els.bountyDescText.textContent = bounty.desc;
+
+  const eligibleIdx = state.slots.findIndex(item => {
+    if (!item) return false;
+    const m = getSwordMeta(item.id);
+    return m.isSecret || m.id >= bounty.minTier;
+  });
+  els.claimBountyBtn.disabled = eligibleIdx === -1;
+}
+
+function attackArenaBoss(silentToast = false) {
+  const owned = getOwnedSwordsList();
+  const champ = owned[state.arena.championIndex];
+  if (!champ) {
+    if (!silentToast) showToast("Forge a blade first to enter combat", "shatter");
+    return;
+  }
+
+  const boss = ARENA_BOSSES[state.arena.bossIndex];
+  const meta = champ.meta;
+  let dmg = meta.power;
+
+  let critChance = (15 + meta.critBonus) / 100;
+  let critMult = 2.0;
+  let bonusGoldMult = 1.0;
+
+  if (meta.id === "S1" && Math.random() < 0.40) dmg *= 2;
+  if (meta.id === "S2") bonusGoldMult = 1.75;
+  if (meta.id === "S3") critMult = 3.2;
+  if (meta.id === "S4") {
+    critMult = 4.0;
+    bonusGoldMult = 2.0;
+  }
+  if (meta.id === "S5") {
+    critMult = 4.5;
+    bonusGoldMult = 2.5;
+  }
+  if (meta.id === "S6") {
+    critMult = 5.0;
+    bonusGoldMult = 3.2;
+  }
+  if (meta.id === "S7") {
+    critMult = 6.0;
+    bonusGoldMult = 3.8;
+    if (Math.random() < 0.55) dmg *= 2;
+  }
+  if (meta.id === "S8") {
+    critMult = 7.5;
+    bonusGoldMult = 4.2;
+    if (Math.random() < 0.55) dmg *= 2;
+  }
+  if (isUltraSecretId(meta.id)) {
+    critMult = 12.0;
+    bonusGoldMult = 9.0;
+    dmg *= 2;
+  }
+
+  const isCrit = Math.random() < critChance;
+  if (isCrit) dmg = Math.round(dmg * critMult);
+
+  if (!silentToast) sfx.playSwordSlash();
+  els.slashEffectOverlay.classList.remove("hidden", "animate-slash");
+  void els.slashEffectOverlay.offsetWidth;
+  els.slashEffectOverlay.classList.add("animate-slash");
+
+  state.arena.currentHp -= dmg;
+  if (state.arena.currentHp <= 0) {
+    const payout = Math.round(boss.reward * bonusGoldMult);
+    state.gold += payout;
+    addXp(15 + boss.id * 10);
+    state.arena.currentHp = boss.maxHp;
+    sfx.playCoin();
+    spawnParticles("upgrade", "#fbbf24");
+    showToast(`DEFEATED ${boss.name.toUpperCase()} (+${formatNumber(payout)}G)`, "success");
+  } else if (!silentToast) {
+    showToast(`${isCrit ? "CRITICAL HIT " : ""}-${formatNumber(dmg)} HP`, isCrit ? "secret" : "gold");
+  }
+
+  saveState();
+  if (state.activeTab === "Arena") renderArenaTab();
+  els.goldDisplay.textContent = formatNumber(state.gold);
+}
+
+function claimGuildBounty() {
+  const bounty = GUILD_BOUNTIES[state.bountyIndex % GUILD_BOUNTIES.length];
+  const eligibleIdx = state.slots.findIndex(item => {
+    if (!item) return false;
+    const m = getSwordMeta(item.id);
+    return m.isSecret || m.id >= bounty.minTier;
+  });
+  if (eligibleIdx === -1) return;
+
+  const scaleMult = Math.pow(3.5, Math.floor(state.bountyIndex / GUILD_BOUNTIES.length));
+  const bountyGold = Math.round(bounty.reward * scaleMult);
+
+  state.slots[eligibleIdx] = null;
+  state.gold += bountyGold;
+  addXp(bounty.xp);
+  state.bountyIndex += 1;
+
+  sfx.playCoin();
+  showToast(`CONTRACT COMPLETE (+${formatNumber(bountyGold)}G)`, "success");
+  saveState();
+  renderUI();
+}
+
+function renderShopTab() {
+  els.shopConsumablesGrid.innerHTML = CONSUMABLES_CATALOG.map(item => {
+    const ownedQty = state.consumables[item.id] || 0;
+    const canAfford = state.gold >= item.cost;
+    return `
+      <div class="panel-obsidian rounded-2xl p-2.5 flex flex-col justify-between border border-white/10">
+        <div>
+          <div class="flex items-center justify-between">
+            <div class="w-7 h-7 rounded-lg bg-black/50 border border-white/10 flex items-center justify-center">
+              ${getCatalogIconSVG(item.svgType)}
+            </div>
+            <span class="font-mono-num text-[10px] font-bold text-zinc-400">${item.id === "whetstone" ? "INSTANT" : `STOCK: ${ownedQty}`}</span>
+          </div>
+          <div class="text-xs font-extrabold text-zinc-100 mt-1.5">${item.name}</div>
+          <div class="text-[10px] text-zinc-400 leading-snug mt-0.5">${item.desc}</div>
+        </div>
+        <button onclick="buyConsumable('${item.id}')" ${!canAfford ? "disabled" : ""}
+          class="mt-2.5 w-full py-1.5 rounded-xl btn-gold-action text-zinc-950 font-mono-num font-bold text-xs">
+          ${formatNumber(item.cost)}G
+        </button>
+      </div>
+    `;
+  }).join("");
+
+  els.shopUpgradesList.innerHTML = UPGRADES_CATALOG.map(upg => {
+    const lvl = state.upgrades[upg.id] || 0;
+    const isMax = lvl >= upg.max;
+    const cost = getUpgradeCost(upg);
+    const canAfford = !isMax && state.gold >= cost;
+    return `
+      <div class="panel-obsidian rounded-2xl p-2.5 flex items-center justify-between gap-2 border border-white/10">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-black/50 border border-white/10 flex items-center justify-center shrink-0">
+            ${getCatalogIconSVG(upg.svgType)}
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-extrabold text-zinc-100 truncate">${upg.name}</span>
+              <span class="font-mono-num text-[9px] font-bold px-1.5 py-0.2 rounded bg-amber-500/15 text-amber-300 border border-amber-500/25">LV.${lvl}/${upg.max}</span>
+            </div>
+            <div class="text-[10px] text-zinc-400 leading-tight mt-0.5">${upg.desc}</div>
+          </div>
+        </div>
+        <button onclick="buyPermanentUpgrade('${upg.id}')" ${!canAfford ? "disabled" : ""}
+          class="px-3 py-2 rounded-xl bg-gradient-to-b from-emerald-500 to-emerald-700 text-white font-mono-num font-bold text-[11px] shrink-0 active:scale-95 disabled:opacity-35">
+          ${isMax ? "MAX" : `${formatNumber(cost)}G`}
+        </button>
+      </div>
+    `;
+  }).join("");
+}
+
+window.buyConsumable = function(id) {
+  const item = CONSUMABLES_CATALOG.find(c => c.id === id);
+  if (!item || state.gold < item.cost) return;
+
+  if (id === "whetstone") {
+    const currentSword = state.slots[state.selectedSlot];
+    if (!currentSword) {
+      showToast("Equip a blade on the Anvil first", "shatter");
+      return;
+    }
+    if (currentSword.polished) {
+      showToast("Active blade is already polished", "gold");
+      return;
+    }
+    state.gold -= item.cost;
+    currentSword.polished = true;
+    sfx.playCoin();
+    showToast("Royal Polish applied — 2x Value", "success");
+  } else {
+    state.gold -= item.cost;
+    state.consumables[id] = (state.consumables[id] || 0) + 1;
+    sfx.playCoin();
+    showToast(`Acquired ${item.name}`, "gold");
+  }
+
+  saveState();
+  renderUI();
+};
+
+window.buyPermanentUpgrade = function(id) {
+  const upg = UPGRADES_CATALOG.find(u => u.id === id);
+  if (!upg) return;
+  const lvl = state.upgrades[id] || 0;
+  if (lvl >= upg.max) return;
+  const cost = getUpgradeCost(upg);
+  if (state.gold < cost) return;
+
+  state.gold -= cost;
+  state.upgrades[id] = lvl + 1;
+  sfx.playUpgradeSuccess(lvl + 2);
+  showToast(`${upg.name} upgraded to Lv.${lvl + 1}`, "success");
+  saveState();
+  renderUI();
+};
+
+window.selectSlot = function(idx) {
+  if (isForgingAnim) return;
+  sfx.playClick();
+  state.selectedSlot = idx;
+  saveState();
+  renderUI();
+};
+
+function handlePrimaryAction() {
+  if (isForgingAnim) return;
+  const currentItem = state.slots[state.selectedSlot];
+
+  if (!currentItem) {
+    const cost = getNewSwordCost();
+    if (state.gold < cost) {
+      showToast("Insufficient treasury gold", "shatter");
+      return;
+    }
+    state.gold -= cost;
+    state.slots[state.selectedSlot] = { id: 1, polished: false };
+    sfx.playAnvilStrike();
+    spawnParticles("spark");
+    showToast("Forged Rusty Dagger", "gold");
+    saveState();
+    renderUI();
+    return;
+  }
+
+  const meta = getSwordMeta(currentItem.id);
+  if (!meta.isSecret && meta.id >= MAX_STANDARD_TIER) return;
+
+  const usedSafe = state.activeToggles.wardSeal && state.consumables.wardSeal > 0;
+  const usedLucky = state.activeToggles.starDust && state.consumables.starDust > 0;
+  const usedVial = state.activeToggles.voidVial && state.consumables.voidVial > 0;
+
+  if (usedSafe) state.consumables.wardSeal -= 1;
+  if (usedLucky) state.consumables.starDust -= 1;
+  if (usedVial) state.consumables.voidVial -= 1;
+
+  const successChance = getEffectiveSuccessChance(currentItem);
+  const anomalyChance = getSecretMutationChance(currentItem);
+
+  isForgingAnim = true;
+  renderUI();
+
+  sfx.playAnvilStrike();
+  els.hammerOverlay.classList.remove("animate-hammer");
+  void els.hammerOverlay.offsetWidth;
+  els.hammerOverlay.classList.add("animate-hammer");
+
+  setTimeout(() => {
+    els.appRoot.classList.remove("shake-hit");
+    void els.appRoot.offsetWidth;
+    els.appRoot.classList.add("shake-hit");
+    spawnParticles("spark");
+
+    if (!meta.isSecret && rollUltraSecret()) {
+      const ultra = ULTRA_SECRET_SWORD;
+      state.slots[state.selectedSlot] = { id: ultra.id, polished: currentItem.polished };
+
+      if (!state.discoveredSecrets.includes(ultra.id)) {
+        state.discoveredSecrets.push(ultra.id);
+      }
+
+      addXp(5000);
+      sfx.playSecretAnomaly();
+      spawnParticles("secret");
+
+      els.anomalyRevealTitle.textContent = ultra.name.toUpperCase();
+      els.anomalyRevealOdds.textContent = `${ultra.rarity} — 1 in ${formatNumber(ULTRA_SECRET_ODDS)}`;
+      els.anomalyFlashOverlay.classList.remove("hidden");
+      setTimeout(() => els.anomalyFlashOverlay.classList.add("hidden"), 2600);
+
+      showToast(`THE UNWRITTEN BLADE AWAKENS — 1 IN ${formatNumber(ULTRA_SECRET_ODDS)}`, "secret");
+      isForgingAnim = false;
+      saveState();
+      renderUI();
+      return;
+    }
+
+    const anomalyRoll = Math.random() * 100;
+    if (!meta.isSecret && anomalyRoll < anomalyChance) {
+      const secretId = rollWeightedSecretId();
+      const secretMeta = getSwordMeta(secretId);
+      state.slots[state.selectedSlot] = { id: secretId, polished: currentItem.polished };
+
+      if (!state.discoveredSecrets.includes(secretId)) {
+        state.discoveredSecrets.push(secretId);
+      }
+
+      addXp(250);
+      sfx.playSecretAnomaly();
+      spawnParticles("secret");
+
+      els.anomalyRevealTitle.textContent = secretMeta.name.toUpperCase();
+      els.anomalyRevealOdds.textContent = `${secretMeta.rarity} (${anomalyChance}% Odds)`;
+      els.anomalyFlashOverlay.classList.remove("hidden");
+      setTimeout(() => els.anomalyFlashOverlay.classList.add("hidden"), 1350);
+
+      showToast(`ANOMALY AWAKENED: ${secretMeta.name}`, "secret");
+      isForgingAnim = false;
+      saveState();
+      renderUI();
+      return;
+    }
+
+    const roll = Math.random() * 100;
+    const succeeded = roll < successChance;
+
+    if (succeeded) {
+      addXp(10 + meta.numericRank * 4);
+
+      if (meta.isSecret) {
+        currentItem.polished = true;
+        sfx.playUpgradeSuccess(22);
+        spawnParticles("secret");
+        showToast(`TEMPERED: ${meta.name} Empowered`, "secret");
+      } else {
+        const nextTier = meta.id + 1;
+        const nextSword = SWORD_CATALOG[nextTier - 1];
+        state.slots[state.selectedSlot] = { id: nextTier, polished: currentItem.polished };
+
+        if (nextTier > state.highestTier) state.highestTier = nextTier;
+        if (!state.discoveredTiers.includes(nextTier)) state.discoveredTiers.push(nextTier);
+
+        sfx.playUpgradeSuccess(nextTier);
+        spawnParticles("upgrade", nextSword.edgeColor);
+        showToast(`FORGED TIER ${nextTier}: ${nextSword.name}`, "success");
+      }
+
+      isForgingAnim = false;
+      saveState();
+      renderUI();
+
+      els.activeSwordStage.classList.remove("animate-upgrade-pop");
+      void els.activeSwordStage.offsetWidth;
+      els.activeSwordStage.classList.add("animate-upgrade-pop");
+    } else {
+      const temperingSaveChance = state.upgrades.tempering * 5;
+      const savedByTempering = Math.random() * 100 < temperingSaveChance;
+
+      if (usedSafe) {
+        sfx.playAnvilStrike();
+        showToast("WARD SEAL PREVENTED SHATTER", "protected");
+        isForgingAnim = false;
+        saveState();
+        renderUI();
+      } else if (savedByTempering) {
+        sfx.playAnvilStrike();
+        showToast("TEMPERING HELD — BLADE SURVIVED", "protected");
+        isForgingAnim = false;
+        saveState();
+        renderUI();
+      } else {
+        sfx.playShatter();
+        spawnParticles("shatter");
+        els.activeSwordStage.classList.add("animate-shatter");
+        showToast(`SHATTERED: ${meta.name} Destroyed`, "shatter");
+
+        setTimeout(() => {
+          els.activeSwordStage.classList.remove("animate-shatter");
+          state.slots[state.selectedSlot] = null;
+          isForgingAnim = false;
+          saveState();
+          renderUI();
+        }, 340);
+      }
+    }
+  }, 240);
+}
+
+function handleSecondaryAction() {
+  if (isForgingAnim) return;
+  const currentItem = state.slots[state.selectedSlot];
+  if (!currentItem) return;
+
+  const sellVal = getEffectiveSellValue(currentItem);
+  state.gold += sellVal;
+  state.slots[state.selectedSlot] = null;
+
+  sfx.playCoin();
+  spawnParticles("upgrade", "#fbbf24");
+  showToast(`Sold Blade for +${formatNumber(sellVal)}G`, "gold");
+  saveState();
+  renderUI();
+}
+
+function openCodex() {
+  sfx.playClick();
+  const totalDiscovered = state.discoveredTiers.length + state.discoveredSecrets.length;
+  els.codexProgressText.textContent = `Discovered ${totalDiscovered} of ${TOTAL_CODEX_BLADES} blades`;
+
+  els.secretCodexGrid.innerHTML = SECRET_KEYS.map(key => {
+    const s = SECRET_SWORDS[key];
+    const unlocked = state.discoveredSecrets.includes(key);
+    return `
+      <div class="rounded-2xl border p-2.5 flex flex-col items-center text-center transition ${
+        unlocked
+          ? "bg-gradient-to-b from-[#231227] to-[#120c16] border-fuchsia-400/50 shadow-[0_0_16px_rgba(217,70,239,0.2)]"
+          : "bg-[#101015] border-white/10 opacity-75"
+      }">
+        <div class="w-full flex items-center justify-between font-mono-num text-[9px] font-bold mb-1">
+          <span class="${unlocked ? "text-fuchsia-300" : "text-zinc-500"}">${s.code}</span>
+          <span class="text-cyan-300/80">${unlocked ? s.rarity : "REDACTED"}</span>
+        </div>
+        <div class="w-14 h-14 my-0.5 flex items-center justify-center">
+          ${getSwordSVG(key, { silhouette: !unlocked })}
+        </div>
+        <div class="text-[11px] font-display font-bold ${unlocked ? "text-fuchsia-100" : "text-zinc-500"} truncate w-full mt-1">
+          ${unlocked ? s.name : "Unknown Anomaly"}
+        </div>
+        <div class="font-mono-num text-[9px] text-zinc-400 mt-0.5 leading-tight">
+          ${unlocked ? `ATK ${formatNumber(s.power)} | +${s.passiveYield}G/s` : "Ultra-rare forge mutation"}
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  els.codexGrid.innerHTML = SWORD_CATALOG.map(sword => {
+    const unlocked = state.discoveredTiers.includes(sword.tier);
+    return `
+      <div class="rounded-2xl border p-2.5 flex flex-col items-center text-center transition ${
+        unlocked
+          ? "bg-gradient-to-b from-[#1d1815] to-[#121115] border-amber-500/35 shadow-md"
+          : "bg-[#101015] border-white/10 opacity-75"
+      }">
+        <div class="w-full flex items-center justify-between font-mono-num text-[10px] font-bold mb-1">
+          <span class="${unlocked ? "text-amber-400" : "text-zinc-500"}">T${sword.tier}</span>
+          <span class="text-zinc-500">${unlocked ? sword.rarity : "LOCKED"}</span>
+        </div>
+        <div class="w-14 h-14 my-0.5 flex items-center justify-center">
+          ${getSwordSVG(sword.tier, { silhouette: !unlocked })}
+        </div>
+        <div class="text-xs font-display font-bold ${unlocked ? "text-zinc-100" : "text-zinc-500"} truncate w-full mt-1">
+          ${unlocked ? sword.name : "Undiscovered"}
+        </div>
+        <div class="font-mono-num text-[10px] text-zinc-400 mt-0.5">
+          ${unlocked ? `ATK ${formatNumber(sword.power)} | ${formatNumber(sword.sellValue)}G` : `Base Forge: ${sword.chance}%`}
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  els.codexModal.classList.remove("hidden");
+}
+
+function closeCodex() {
+  sfx.playClick();
+  els.codexModal.classList.add("hidden");
+}
+
+let pendingImportState = null;
+
+function openSaveModal() {
+  sfx.playClick();
+  const encoded = encodeSaveString(state);
+  els.exportCodeOutput.value = encoded.code;
+  els.exportChecksumBadge.textContent = `CRC: ${encoded.checksum}`;
+  els.copyBtnText.textContent = "Copy Code";
+
+  els.importCodeInput.value = "";
+  els.importPreviewBox.classList.add("hidden");
+  els.applyImportSaveBtn.disabled = true;
+  pendingImportState = null;
+
+  els.saveModal.classList.remove("hidden");
+}
+
+function closeSaveModal() {
+  sfx.playClick();
+  els.saveModal.classList.add("hidden");
+}
+
+function handleImportInputChange() {
+  const res = decodeSaveString(els.importCodeInput.value);
+  if (!els.importCodeInput.value.trim()) {
+    els.importPreviewBox.classList.add("hidden");
+    els.applyImportSaveBtn.disabled = true;
+    pendingImportState = null;
+    return;
+  }
+
+  els.importPreviewBox.classList.remove("hidden");
+  if (!res.valid) {
+    pendingImportState = null;
+    els.applyImportSaveBtn.disabled = true;
+    els.importPreviewBox.className = "mt-2 rounded-xl bg-rose-950/40 border border-rose-500/40 p-2.5 text-[11px] text-rose-200";
+    els.importPreviewBox.textContent = res.error;
+    return;
+  }
+
+  pendingImportState = res.state;
+  els.applyImportSaveBtn.disabled = false;
+  const s = res.state;
+  const totalCodex = s.discoveredTiers.length + s.discoveredSecrets.length;
+  els.importPreviewBox.className = "mt-2 rounded-xl bg-emerald-950/35 border border-emerald-500/40 p-2.5 text-[11px] text-emerald-200 space-y-0.5";
+  els.importPreviewBox.innerHTML = `
+    <div class="font-bold text-emerald-300">Valid Save Verified (CRC: ${res.checksum})</div>
+    <div class="font-mono-num text-[10px] text-zinc-300">
+      Treasury: ${formatNumber(s.gold)}G | Rank ${s.rank} | Codex ${totalCodex}/${TOTAL_CODEX_BLADES} | Vault ${s.armorySlots.length} Slots
+    </div>
+  `;
+}
+
+els.primaryActionBtn.addEventListener("click", handlePrimaryAction);
+els.secondaryActionBtn.addEventListener("click", handleSecondaryAction);
+els.quickVaultBtn.addEventListener("click", () => storeInArmory(state.selectedSlot));
+
+document.querySelectorAll(".nav-tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+});
+
+els.toggleSafeCharmBtn.addEventListener("click", () => {
+  if (state.consumables.wardSeal <= 0) {
+    showToast("Acquire Ward Seals in the Shop", "shatter");
+    return;
+  }
+  sfx.playClick();
+  state.activeToggles.wardSeal = !state.activeToggles.wardSeal;
+  saveState();
+  renderUI();
+});
+
+els.toggleLuckyFluxBtn.addEventListener("click", () => {
+  if (state.consumables.starDust <= 0) {
+    showToast("Acquire Star Dust in the Shop", "shatter");
+    return;
+  }
+  sfx.playClick();
+  state.activeToggles.starDust = !state.activeToggles.starDust;
+  saveState();
+  renderUI();
+});
+
+els.toggleAnomalyVialBtn.addEventListener("click", () => {
+  if (state.consumables.voidVial <= 0) {
+    showToast("Acquire Void Vials in the Shop", "shatter");
+    return;
+  }
+  sfx.playClick();
+  state.activeToggles.voidVial = !state.activeToggles.voidVial;
+  saveState();
+  renderUI();
+});
+
+document.getElementById("armoryPrevBtn").addEventListener("click", () => {
+  sfx.playClick();
+  setCarouselIndex(state.armoryCarouselIndex - 1);
+});
+document.getElementById("armoryNextBtn").addEventListener("click", () => {
+  sfx.playClick();
+  setCarouselIndex(state.armoryCarouselIndex + 1);
+});
+
+document.getElementById("attackBossBtn").addEventListener("click", () => attackArenaBoss(false));
+document.getElementById("monsterVisualStage").addEventListener("click", () => attackArenaBoss(false));
+document.getElementById("claimBountyBtn").addEventListener("click", claimGuildBounty);
+
+document.getElementById("toggleAutoClashBtn").addEventListener("click", () => {
+  sfx.playClick();
+  state.arena.autoClash = !state.arena.autoClash;
+  saveState();
+  renderArenaTab();
+});
+
+document.getElementById("cycleArenaSwordBtn").addEventListener("click", () => {
+  const owned = getOwnedSwordsList();
+  if (owned.length === 0) return;
+  sfx.playClick();
+  state.arena.championIndex = (state.arena.championIndex + 1) % owned.length;
+  saveState();
+  renderArenaTab();
+});
+
+document.getElementById("prevBossBtn").addEventListener("click", () => {
+  sfx.playClick();
+  state.arena.bossIndex = (state.arena.bossIndex - 1 + ARENA_BOSSES.length) % ARENA_BOSSES.length;
+  state.arena.currentHp = ARENA_BOSSES[state.arena.bossIndex].maxHp;
+  saveState();
+  renderArenaTab();
+});
+
+document.getElementById("nextBossBtn").addEventListener("click", () => {
+  sfx.playClick();
+  state.arena.bossIndex = (state.arena.bossIndex + 1) % ARENA_BOSSES.length;
+  state.arena.currentHp = ARENA_BOSSES[state.arena.bossIndex].maxHp;
+  saveState();
+  renderArenaTab();
+});
+
+document.getElementById("soundToggleBtn").addEventListener("click", () => {
+  state.soundEnabled = !state.soundEnabled;
+  if (state.soundEnabled) sfx.playClick();
+  saveState();
+  renderUI();
+});
+
+document.getElementById("openCodexBtn").addEventListener("click", openCodex);
+document.getElementById("closeCodexBtn").addEventListener("click", closeCodex);
+document.getElementById("codexOpenSaveBtn").addEventListener("click", () => {
+  closeCodex();
+  openSaveModal();
+});
+els.codexModal.addEventListener("click", (e) => {
+  if (e.target === els.codexModal) closeCodex();
+});
+
+document.getElementById("openSaveModalBtn").addEventListener("click", openSaveModal);
+document.getElementById("closeSaveModalBtn").addEventListener("click", closeSaveModal);
+els.saveModal.addEventListener("click", (e) => {
+  if (e.target === els.saveModal) closeSaveModal();
+});
+
+document.getElementById("copySaveCodeBtn").addEventListener("click", () => {
+  els.exportCodeOutput.focus();
+  els.exportCodeOutput.select();
+  els.exportCodeOutput.setSelectionRange(0, 99999);
+  let copied = false;
+  try {
+    copied = document.execCommand("copy");
+  } catch (e) {}
+  if (!copied && navigator.clipboard) {
+    navigator.clipboard.writeText(els.exportCodeOutput.value).catch(() => {});
+  }
+  sfx.playCoin();
+  els.copyBtnText.textContent = "Copied";
+  showToast("Encoded save copied to clipboard", "success");
+  setTimeout(() => {
+    els.copyBtnText.textContent = "Copy Code";
+  }, 2000);
+});
+
+document.getElementById("downloadSaveFileBtn").addEventListener("click", () => {
+  const content = els.exportCodeOutput.value;
+  const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `blade-forge-save-${new Date().toISOString().slice(0, 10)}.txt`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  sfx.playClick();
+  showToast("Save file downloaded", "gold");
+});
+
+els.importCodeInput.addEventListener("input", handleImportInputChange);
+
+els.applyImportSaveBtn.addEventListener("click", () => {
+  if (!pendingImportState) return;
+  state = pendingImportState;
+  saveState();
+  sfx.playUpgradeSuccess(10);
+  closeSaveModal();
+  renderUI();
+  showToast("Save data verified and restored", "success");
+});
+
+let resetConfirmStep = false;
+document.getElementById("resetProgressBtn").addEventListener("click", (e) => {
+  if (!resetConfirmStep) {
+    resetConfirmStep = true;
+    e.target.textContent = "Confirm Wipe";
+    setTimeout(() => {
+      resetConfirmStep = false;
+      e.target.textContent = "Reset Save";
+    }, 3000);
+    return;
+  }
+  localStorage.removeItem(SAVE_KEY);
+  state = defaultState();
+  saveState();
+  closeSaveModal();
+  renderUI();
+  showToast("Local save reset to start", "gold");
+});
+
+setInterval(() => {
+  const income = getPassiveGoldPerSec();
+  if (income > 0) {
+    state.gold += income;
+    els.goldDisplay.textContent = formatNumber(state.gold);
+    saveState();
+  }
+  if (state.arena.autoClash && getOwnedSwordsList().length > 0) {
+    attackArenaBoss(true);
+  }
+}, 1000);
+
+window.addEventListener("resize", resizeCanvas);
+
+window.onload = function () {
+  resizeCanvas();
+  setupCarouselGestures();
+  renderUI();
+  animateParticles();
+};
 </script>
 </body>
 </html>
