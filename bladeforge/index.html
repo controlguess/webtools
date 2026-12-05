@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Blade Forge — Master Blacksmith PC</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style type="text/css">
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
+</style>
+<style>
+  :root {
+    --bg-obsidian: #08080a;
+    --surface-dark: #111115;
+    --surface-elevated: #18181f;
+    --border-hairline: rgba(255, 255, 255, 0.08);
+    --border-amber: rgba(245, 158, 11, 0.35);
+    --gold-accent: #f59e0b;
+    --ember-accent: #ea580c;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; min-height: 100vh;
+    background-color: var(--bg-obsidian); color: #f4f4f6;
+    font-family: 'Inter', sans-serif; overflow: hidden;
+  }
+  .font-display { font-family: 'Cinzel', serif; letter-spacing: 0.02em; }
+  .font-mono-num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+
+  .obsidian-bg {
+    background:
+      radial-gradient(circle at 42% 30%, rgba(234, 88, 12, 0.16) 0%, rgba(124, 45, 18, 0.06) 38%, rgba(8, 8, 10, 1) 76%),
+      radial-gradient(circle at 92% 88%, rgba(56, 189, 248, 0.06) 0%, rgba(8, 8, 10, 0) 55%),
+      linear-gradient(180deg, #0d0d11 0%, #070709 100%);
+  }
+  .panel-obsidian {
+    background: linear-gradient(180deg, rgba(24, 24, 31, 0.92) 0%, rgba(15, 15, 20, 0.96) 100%);
+    border: 1px solid var(--border-hairline);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+  .panel-gold-edge {
+    border: 1px solid rgba(245, 158, 11, 0.32);
+    box-shadow: 0 10px 34px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(251, 191, 36, 0.14);
+  }
+  .panel-gold-edge.is-live {
+    border-color: rgba(245, 158, 11, 0.6);
+    box-shadow: 0 0 26px rgba(245, 158, 11, 0.12), inset 0 1px 0 rgba(251, 191, 36, 0.18);
+  }
+
+  @keyframes swordFloat { 0%,100% { transform: translateY(0px) rotate(-2deg);} 50% { transform: translateY(-8px) rotate(2deg);} }
+  .sword-hover { animation: swordFloat 3.6s ease-in-out infinite; }
+
+  @keyframes hammerStrike {
+    0% { transform: rotate(38deg) translate(28px, -28px) scale(0.95); opacity: 0; }
+    25% { transform: rotate(46deg) translate(22px, -32px) scale(1.05); opacity: 1; }
+    55% { transform: rotate(-26deg) translate(-12px, 12px) scale(1.1); opacity: 1; }
+    78% { transform: rotate(-20deg) translate(-8px, 8px) scale(1); opacity: 1; }
+    100% { transform: rotate(24deg) translate(18px, -18px) scale(0.9); opacity: 0; }
+  }
+  .animate-hammer { animation: hammerStrike 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+  @keyframes screenShake {
+    0%,100% { transform: translate(0,0);} 18% { transform: translate(-5px,4px);} 36% { transform: translate(5px,-3px);}
+    54% { transform: translate(-4px,-2px);} 72% { transform: translate(3px,3px);}
+  }
+  .shake-hit { animation: screenShake 0.3s ease-out; }
+
+  @keyframes upgradePop {
+    0% { transform: scale(0.65); filter: brightness(2.4) drop-shadow(0 0 26px #f59e0b); }
+    60% { transform: scale(1.12); filter: brightness(1.3) drop-shadow(0 0 16px #fbbf24); }
+    100% { transform: scale(1); filter: brightness(1); }
+  }
+  .animate-upgrade-pop { animation: upgradePop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+
+  @keyframes shatterFlash {
+    0% { transform: scale(1); filter: brightness(2.8) saturate(0); opacity: 1; }
+    45% { transform: scale(1.15) rotate(10deg); opacity: 0.65; }
+    100% { transform: scale(0.25) rotate(-22deg); opacity: 0; }
+  }
+  .animate-shatter { animation: shatterFlash 0.42s ease-in forwards; }
+
+  @keyframes toastAnim {
+    0% { opacity: 0; transform: translateX(-50%) translateY(10px) scale(0.94); }
+    14% { opacity: 1; transform: translateX(-50%) translateY(0px) scale(1); }
+    86% { opacity: 1; transform: translateX(-50%) translateY(0px) scale(1); }
+    100% { opacity: 0; transform: translateX(-50%) translateY(-8px) scale(0.96); }
+  }
+  .toast-active { animation: toastAnim 1.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+  .btn-forge-primary {
+    background: linear-gradient(180deg, #f97316 0%, #c2410c 100%);
+    box-shadow: 0 4px 0 #7c2d12, 0 8px 22px rgba(234, 88, 12, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+  }
+  .btn-forge-primary:hover:not(:disabled) { filter: brightness(1.08); }
+  .btn-forge-primary:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #7c2d12, 0 3px 10px rgba(234, 88, 12, 0.2); }
+  .btn-forge-primary:disabled { opacity: 0.4; filter: grayscale(0.75); box-shadow: 0 2px 0 #1f1f26; }
+
+  .btn-gold-action {
+    background: linear-gradient(180deg, #fbbf24 0%, #b45309 100%);
+    box-shadow: 0 4px 0 #78350f, 0 6px 16px rgba(245, 158, 11, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+  }
+  .btn-gold-action:hover:not(:disabled) { filter: brightness(1.08); }
+  .btn-gold-action:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #78350f; }
+  .btn-gold-action:disabled { opacity: 0.38; box-shadow: 0 2px 0 #1f1f26; }
+
+  @keyframes cosmicHue {
+    0% { filter: hue-rotate(0deg) drop-shadow(0 0 14px rgba(168, 85, 247, 0.75)); }
+    50% { filter: hue-rotate(40deg) drop-shadow(0 0 20px rgba(56, 189, 248, 0.85)); }
+    100% { filter: hue-rotate(0deg) drop-shadow(0 0 14px rgba(168, 85, 247, 0.75)); }
+  }
+  .cosmic-aura { animation: cosmicHue 4.2s linear infinite; }
+
+  @keyframes secretAnomalyPulse {
+    0%,100% { transform: translate(0,0) scale(1); filter: drop-shadow(0 0 16px rgba(217,70,239,0.8)); }
+    33% { transform: translate(-1.5px,1px) scale(1.02); filter: hue-rotate(24deg) drop-shadow(0 0 22px rgba(34,211,238,0.92)); }
+    66% { transform: translate(1.5px,-1px) scale(1.01); filter: hue-rotate(-24deg) drop-shadow(0 0 18px rgba(250,204,21,0.85)); }
+  }
+  .secret-aura { animation: secretAnomalyPulse 3s ease-in-out infinite; }
+
+  @keyframes anomalyRevealPop {
+    0% { opacity: 0; transform: scale(0.6); }
+    25% { opacity: 1; transform: scale(1.12); }
+    80% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.08); }
+  }
+  .animate-anomaly-reveal { animation: anomalyRevealPop 1.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+  @keyframes slashSweep {
+    0% { opacity: 0; transform: rotate(-35deg) scale(0.75); }
+    40% { opacity: 1; transform: rotate(12deg) scale(1.12); }
+    100% { opacity: 0; transform: rotate(42deg) scale(1.25); }
+  }
+  .animate-slash { animation: slashSweep 0.32s ease-out forwards; }
+
+  .carousel-stage { perspective: 1200px; transform-style: preserve-3d; touch-action: pan-y; }
+  .carousel-card {
+    position: absolute; left: 50%; top: 50%;
+    will-change: transform, opacity;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, border-color 0.25s ease;
+  }
+  .carousel-card.dragging { transition: none !important; }
+
+  .no-scrollbar::-webkit-scrollbar { width: 8px; height: 8px; }
+  .no-scrollbar::-webkit-scrollbar-track { background: rgba(255,255,255,0.03); border-radius: 8px; }
+  .no-scrollbar::-webkit-scrollbar-thumb { background: rgba(245,158,11,0.28); border-radius: 8px; }
+  .no-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(245,158,11,0.45); }
+  .no-scrollbar { scrollbar-width: thin; scrollbar-color: rgba(245,158,11,0.3) transparent; }
+
+  .nav-tab-btn { cursor: pointer; }
+  .nav-tab-btn:hover { transform: translateX(2px); }
+
+  .key-hint {
+    font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.12em;
+    padding: 1px 5px; border-radius: 5px; background: rgba(0,0,0,0.6);
+    border: 1px solid rgba(255,255,255,0.12); color: #a1a1aa;
+  }
+  .rail-item { transition: background 0.15s ease, border-color 0.15s ease; }
+  .rail-item:hover { background: rgba(245,158,11,0.06); border-color: rgba(245,158,11,0.3); }
+</style>
+</head>
+<body class="obsidian-bg">
+
+<div id="appRoot" class="relative w-screen h-screen flex flex-col p-4 gap-3 overflow-hidden select-none">
+
+  <canvas id="fxCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-20"></canvas>
+
+  <!-- ============ ANOMALY REVEAL ============ -->
+  <div id="anomalyFlashOverlay" class="hidden fixed inset-0 z-50 pointer-events-none flex items-center justify-center bg-fuchsia-950/35 backdrop-blur-sm px-4">
+    <div class="w-full max-w-lg px-10 py-8 rounded-3xl bg-[#0d0b12]/95 border border-fuchsia-400/80 text-center shadow-[0_0_80px_rgba(217,70,239,0.75)] animate-anomaly-reveal">
+      <div class="flex items-center justify-center gap-2 text-[11px] font-bold uppercase tracking-[0.32em] text-cyan-300">
+        <svg class="w-4 h-4 text-fuchsia-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span>DIMENSIONAL ANOMALY</span>
+        <svg class="w-4 h-4 text-fuchsia-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      </div>
+      <div id="anomalyRevealTitle" class="font-display text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-fuchsia-300 to-cyan-300 mt-2">
+        SECRET BLADE AWAKENED
+      </div>
+      <div id="anomalyRevealOdds" class="font-mono-num text-xs text-zinc-400 mt-1">Mutation Roll Success</div>
+    </div>
+  </div>
+
+  <div id="toastBanner" class="hidden fixed top-6 left-1/2 z-40 px-5 py-2 rounded-full font-extrabold text-sm tracking-wide shadow-2xl border backdrop-blur-md pointer-events-none whitespace-nowrap">UPGRADED</div>
+
+  <!-- ============ TOP BAR ============ -->
+  <header class="relative z-30 flex items-center gap-3 shrink-0">
+    <div class="flex items-center gap-3 panel-obsidian rounded-2xl px-4 py-2.5">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400/25 to-amber-600/10 border border-amber-400/40 flex items-center justify-center shrink-0">
+        <svg class="w-5 h-5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.5h5M9.5 13.5h5" stroke-linecap="round"/></svg>
+      </div>
+      <div class="leading-tight">
+        <div class="flex items-baseline gap-2">
+          <span id="goldDisplay" class="font-mono-num text-2xl font-bold text-amber-300">160</span>
+          <span id="passiveIncomeBadge" class="font-mono-num text-[11px] font-semibold text-emerald-400 bg-emerald-950/80 border border-emerald-500/25 px-2 py-0.5 rounded">+0/s</span>
+        </div>
+        <div class="text-[10px] uppercase tracking-[0.25em] text-zinc-500 font-semibold">Treasury</div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-6 px-5 panel-obsidian rounded-2xl py-2.5">
+      <div class="text-[10px] uppercase tracking-[0.25em] text-zinc-500 font-semibold">Master Smith Rank
+        <div class="font-mono-num text-xl font-bold text-amber-300 leading-tight"><span id="smithRankDisplay">1</span></div>
+      </div>
+      <div class="w-px h-8 bg-white/10"></div>
+      <div class="text-[10px] uppercase tracking-[0.25em] text-zinc-500 font-semibold">Highest Forge
+        <div class="font-mono-num text-xl font-bold text-orange-400 leading-tight"><span id="bestTierDisplay">T1</span></div>
+      </div>
+      <div class="w-px h-8 bg-white/10"></div>
+      <div class="text-[10px] uppercase tracking-[0.25em] text-zinc-500 font-semibold">Arena Bounty
+        <div class="font-mono-num text-xl font-bold text-rose-400 leading-tight">+<span id="bossRewardText">35G</span></div>
+      </div>
+    </div>
+
+    <div class="flex-1 flex items-center justify-center">
+      <div class="text-center">
+        <h1 class="font-display text-3xl font-black tracking-[0.3em] text-transparent bg-clip-text bg-gradient-to-b from-zinc-100 via-amber-200 to-amber-500">BLADE FORGE</h1>
+        <div class="font-mono-num text-[10px] text-zinc-500 tracking-[0.25em] uppercase mt-0.5">Master Blacksmith &middot; PC Edition</div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button id="soundToggleBtn" aria-label="Toggle Audio" class="p-3 rounded-2xl panel-obsidian text-zinc-300 hover:text-amber-300 active:scale-95 transition">
+        <svg id="soundOnIcon" class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/></svg>
+        <svg id="soundOffIcon" class="w-5 h-5 hidden text-zinc-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/></svg>
+      </button>
+      <button id="openSaveModalBtn" aria-label="Save Data Export and Import" class="p-3 rounded-2xl panel-obsidian text-zinc-300 hover:text-amber-300 active:scale-95 transition">
+        <svg class="w-5 h-5 text-zinc-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/></svg>
+      </button>
+      <button id="openCodexBtn" class="flex items-center gap-2 px-4 py-3 rounded-2xl panel-obsidian panel-gold-edge text-amber-200 text-sm font-bold active:scale-95 transition">
+        <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        <span class="text-[11px] uppercase tracking-widest">Codex</span>
+        <span id="codexCountBadge" class="font-mono-num text-xs text-amber-300">1/125</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ============ BODY: SIDEBAR + PANEL ============ -->
+  <div class="relative z-10 flex-1 flex gap-3 min-h-0">
+
+    <!-- ---------- LEFT SIDEBAR ---------- -->
+    <nav class="w-56 shrink-0 flex flex-col gap-2">
+      <button data-tab="Forge" class="nav-tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl border font-bold">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>
+        <span class="text-sm tracking-wide">Forge</span><span class="key-hint ml-auto">1</span>
+      </button>
+      <button data-tab="Armory" class="nav-tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl border font-bold">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M4 18h16M6 18V9m4 9V9m4 9V9m4 9V9M3 9l9-6 9 6"/></svg>
+        <span class="text-sm tracking-wide">Armory</span><span class="key-hint ml-auto">2</span>
+      </button>
+      <button data-tab="Arena" class="nav-tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl border font-bold">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/></svg>
+        <span class="text-sm tracking-wide">Arena</span><span class="key-hint ml-auto">3</span>
+      </button>
+      <button data-tab="Shop" class="nav-tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl border font-bold">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1.5-5h15L21 9M3 9h18v11a1 1 0 01-1 1H4a1 1 0 01-1-1V9zm6 4h6"/></svg>
+        <span class="text-sm tracking-wide">Shop</span><span class="key-hint ml-auto">4</span>
+      </button>
+
+      <div class="panel-obsidian rounded-2xl p-3 mt-1">
+        <div class="text-[10px] uppercase tracking-[0.22em] text-zinc-500 font-semibold mb-2">Vault Yield</div>
+        <div id="railYield" class="font-mono-num text-lg font-bold text-emerald-400">+0 G/s</div>
+        <div class="text-[10px] text-zinc-500 mt-1 leading-snug">Armory pedestals and Auto-Bellows generate gold while you forge.</div>
+      </div>
+
+      <div class="panel-obsidian rounded-2xl p-3">
+        <div class="text-[10px] uppercase tracking-[0.22em] text-zinc-500 font-semibold mb-2">Guild Contract</div>
+        <div class="flex items-center justify-between gap-2">
+          <span id="bountyRewardRail" class="font-mono-num text-sm font-bold text-emerald-400">+180G</span>
+        </div>
+        <div id="bountyDescRail" class="text-[11px] font-semibold text-zinc-200 mt-1 leading-snug">Deliver a Tier 3+ Blade</div>
+        <button id="claimBountyRailBtn" class="mt-2 w-full py-2 rounded-xl btn-gold-action text-zinc-950 font-black text-[11px] uppercase tracking-wider disabled:opacity-35">Deliver Blade</button>
+      </div>
+
+      <div class="mt-auto panel-obsidian rounded-2xl p-3 space-y-1.5">
+        <div class="text-[10px] uppercase tracking-[0.22em] text-zinc-500 font-semibold">Hotkeys</div>
+        <div class="flex items-center gap-2 text-[10px] text-zinc-400"><span class="key-hint">SPACE</span> Strike / Forge</div>
+        <div class="flex items-center gap-2 text-[10px] text-zinc-400"><span class="key-hint">Q</span> Store in Vault</div>
+        <div class="flex items-center gap-2 text-[10px] text-zinc-400"><span class="key-hint">E</span> Sell Blade</div>
+        <div class="flex items-center gap-2 text-[10px] text-zinc-400"><span class="key-hint">A</span> Attack Boss</div>
+      </div>
+    </nav>
+
+    <!-- ---------- FORGE ---------- -->
+    <section id="tabForge" class="flex-1 flex gap-3 min-h-0">
+      <!-- anvil column -->
+      <div class="w-[46%] flex flex-col gap-3 min-h-0">
+        <div id="swordInfoCard" class="panel-obsidian rounded-3xl px-5 py-4 flex items-center justify-between gap-4">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span id="tierBadge" class="font-mono-num px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30">Tier 1</span>
+              <span id="rarityLabel" class="text-[11px] font-semibold uppercase tracking-[0.2em] text-zinc-400">Scrap</span>
+              <span id="polishTag" class="hidden px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider bg-amber-400 text-zinc-950">2X VALUE</span>
+            </div>
+            <h2 id="swordNameDisplay" class="font-display text-2xl font-bold text-zinc-100 mt-1 truncate">Rusty Dagger</h2>
+            <div class="flex items-center gap-4 font-mono-num text-xs text-zinc-400 mt-1">
+              <span class="flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/></svg>
+                <span>ATK <strong id="swordPowerDisplay" class="text-zinc-200">12</strong></span>
+              </span>
+              <span class="text-zinc-700">|</span>
+              <span class="flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-fuchsia-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                <span>ANOMALY <strong id="secretChanceDisplay" class="text-fuchsia-300">0.05%</strong></span>
+              </span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <div class="bg-black/50 border border-white/5 rounded-2xl px-4 py-2 text-center">
+              <div class="text-[9px] uppercase tracking-[0.2em] text-zinc-500 font-semibold">Forge</div>
+              <div id="successChanceDisplay" class="font-mono-num text-lg font-bold text-emerald-400">95%</div>
+            </div>
+            <div class="bg-black/50 border border-white/5 rounded-2xl px-4 py-2 text-center">
+              <div class="text-[9px] uppercase tracking-[0.2em] text-zinc-500 font-semibold">Value</div>
+              <div id="sellValueDisplay" class="font-mono-num text-lg font-bold text-amber-400">12G</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative flex-1 panel-obsidian rounded-3xl flex flex-col items-center justify-center min-h-0 overflow-hidden">
+          <div id="swordAuraGlow" class="absolute w-72 h-72 rounded-full bg-orange-500/15 blur-3xl pointer-events-none transition-all duration-500"></div>
+          <div class="absolute top-3 left-4 text-[10px] uppercase tracking-[0.25em] text-zinc-600 font-semibold">The Anvil</div>
+          <button id="quickVaultBtn" class="hidden absolute top-3 right-3 z-20 flex items-center gap-2 px-3 py-2 rounded-xl bg-[#161622]/95 border border-indigo-400/40 text-indigo-200 text-[11px] font-bold tracking-wide shadow-lg active:scale-95 transition">
+            <svg class="w-4 h-4 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M4 18h16M6 18V9m4 9V9m4 9V9m4 9V9M3 9l9-6 9 6"/></svg>
+            <span>Store in Vault</span>
+          </button>
+
+          <div class="relative flex items-center justify-center">
+            <div id="activeSwordStage" class="relative z-10 w-52 h-52 sword-hover"></div>
+            <div id="emptySlotPrompt" class="hidden flex-col items-center justify-center gap-2 text-center">
+              <div class="w-16 h-16 rounded-2xl border-2 border-dashed border-zinc-700 flex items-center justify-center text-zinc-600">
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
+              </div>
+              <div class="text-sm font-bold text-zinc-400">Empty Anvil</div>
+              <div class="text-[11px] text-zinc-500">Press <span class="key-hint">SPACE</span> to forge a fresh blade</div>
+            </div>
+          </div>
+
+          <div id="hammerOverlay" class="absolute w-24 h-24 pointer-events-none opacity-0">
+            <svg viewBox="0 0 100 100" class="w-full h-full">
+              <rect x="44" y="52" width="12" height="44" rx="4" fill="#78350f"/>
+              <rect x="20" y="20" width="60" height="30" rx="6" fill="#3f3f46" stroke="#a1a1aa" stroke-width="3"/>
+              <rect x="60" y="18" width="26" height="34" rx="5" fill="#52525b" stroke="#d4d4d8" stroke-width="3"/>
+            </svg>
+          </div>
+
+          <div class="absolute bottom-4 flex items-center gap-2 text-[10px] text-zinc-600 font-mono-num">
+            <span id="anvilBody">Tempering temperature stable</span>
+          </div>
+        </div>
+
+        <div class="panel-obsidian rounded-3xl p-4">
+          <div class="text-[10px] uppercase tracking-[0.22em] text-zinc-500 font-semibold mb-2">Anvil Slots</div>
+          <div id="slotsContainer" class="grid grid-cols-3 gap-3"></div>
+        </div>
+
+        <div class="flex flex-col gap-3">
+          <div class="grid grid-cols-3 gap-3">
+            <button id="toggleSafeCharmBtn" class="px-3.5 py-2.5 rounded-2xl border text-left transition active:scale-[0.97]">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-sky-200 flex items-center gap-1.5">
+                  <svg class="w-4 h-4 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                  Ward Seal
+                </span>
+                <span id="safeCharmCount" class="font-mono-num text-xs font-bold text-zinc-400">x0</span>
+              </div>
+              <div class="text-[10px] text-zinc-500 mt-0.5">Blocks shatter on a miss</div>
+            </button>
+            <button id="toggleLuckyFluxBtn" class="px-3.5 py-2.5 rounded-2xl border text-left transition active:scale-[0.97]">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-emerald-200 flex items-center gap-1.5">
+                  <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg>
+                  Star Dust
+                </span>
+                <span id="luckyFluxCount" class="font-mono-num text-xs font-bold text-zinc-400">x0</span>
+              </div>
+              <div class="text-[10px] text-zinc-500 mt-0.5">+15% success probability</div>
+            </button>
+            <button id="toggleAnomalyVialBtn" class="px-3.5 py-2.5 rounded-2xl border text-left transition active:scale-[0.97]">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-fuchsia-200 flex items-center gap-1.5">
+                  <svg class="w-4 h-4 text-fuchsia-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6M10 3v5l-4.5 7.5A3 3 0 008.1 20h7.8a3 3 0 002.6-4.5L14 8V3"/></svg>
+                  Void Vial
+                </span>
+                <span id="anomalyVialCount" class="font-mono-num text-xs font-bold text-zinc-400">x0</span>
+              </div>
+              <div class="text-[10px] text-zinc-500 mt-0.5">3.5x anomaly odds</div>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-12 gap-3">
+            <button id="primaryActionBtn" class="col-span-8 py-4 rounded-2xl btn-forge-primary text-white flex flex-col items-center justify-center leading-tight">
+              <span id="primaryBtnLabel" class="font-black text-base uppercase tracking-[0.14em]">STRIKE ANVIL</span>
+              <span id="primaryBtnSub" class="font-mono-num text-[11px] text-white/75">Forge Tier 2 (95%)</span>
+            </button>
+            <button id="secondaryActionBtn" class="col-span-4 py-4 rounded-2xl bg-zinc-900 border border-white/10 text-zinc-300 flex flex-col items-center justify-center leading-tight active:scale-[0.98] transition disabled:opacity-40">
+              <span id="secondaryBtnLabel" class="font-black text-sm uppercase tracking-[0.14em]">SELL BLADE</span>
+              <span id="secondaryBtnSub" class="font-mono-num text-[11px] text-zinc-500">+0G</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- forge log / codex rail -->
+      <div class="flex-1 flex flex-col gap-3 min-h-0">
+        <div class="panel-obsidian rounded-3xl p-4 flex flex-col min-h-0 flex-1">
+          <div class="flex items-center justify-between mb-2">
+            <div class="text-[10px] uppercase tracking-[0.25em] text-zinc-500 font-semibold">Forge Log</div>
+            <div class="font-mono-num text-[10px] text-zinc-600">session</div>
+          </div>
+          <div id="forgeLog" class="flex-1 overflow-y-auto no-scrollbar space-y-1.5 pr-1"></div>
+        </div>
+
+        <div class="panel-obsidian rounded-3xl p-4">
+          <div class="text-[10px] uppercase tracking-[0.25em] text-zinc-500 font-semibold mb-3">Progress Rail</div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-2xl bg-black/40 border border-white/5 p-3">
+              <div class="text-[10px] uppercase tracking-widest text-zinc-500 font-semibold">Blades Discovered</div>
+              <div id="railCodexCount" class="font-mono-num text-xl font-bold text-amber-300 mt-1">1/125</div>
+            </div>
+            <div class="rounded-2xl bg-black/40 border border-white/5 p-3">
+              <div class="text-[10px] uppercase tracking-widest text-zinc-500 font-semibold">Vault Pedestals</div>
+              <div id="railVaultCount" class="font-mono-num text-xl font-bold text-indigo-300 mt-1">2/10</div>
+            </div>
+            <div class="rounded-2xl bg-black/40 border border-white/5 p-3">
+              <div class="text-[10px] uppercase tracking-widest text-zinc-500 font-semibold">Session Strikes</div>
+              <div id="railStrikes" class="font-mono-num text-xl font-bold text-orange-300 mt-1">0</div>
+            </div>
+            <div class="rounded-2xl bg-black/40 border border-white/5 p-3">
+              <div class="text-[10px] uppercase tracking-widest text-zinc-500 font-semibold">Masterwork Tiers</div>
+              <div id="railHighest" class="font-mono-num text-xl font-bold text-emerald-300 mt-1">T1</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- ARMORY ---------- -->
+    <section id="tabArmory" class="hidden flex-1 gap-3 min-h-0">
+      <div class="flex-[3] panel-obsidian rounded-3xl p-4 flex flex-col min-h-0">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="font-display text-xl font-black text-amber-300 tracking-wider">ROYAL ARMORY</h2>
+            <p class="text-[11px] text-zinc-400">Pedestals store blades safely and pay passive vault yield</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="text-right">
+              <div class="text-[10px] uppercase tracking-widest text-zinc-500 font-semibold">Total Yield</div>
+              <div id="armoryYieldDisplay" class="font-mono-num text-lg font-bold text-emerald-400">+0 G/s</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 flex-1 min-h-0">
+          <button id="armoryPrevBtn" class="p-3 rounded-2xl panel-obsidian text-zinc-300 hover:text-amber-300 active:scale-95 shrink-0">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <div id="armoryCarouselStage" class="carousel-stage relative flex-1 h-full"></div>
+          <button id="armoryNextBtn" class="p-3 rounded-2xl panel-obsidian text-zinc-300 hover:text-amber-300 active:scale-95 shrink-0">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+
+        <div id="armoryPipsContainer" class="flex items-center justify-center gap-2 mt-3"></div>
+        <div id="armoryActionDeck" class="mt-3 panel-obsidian rounded-2xl p-3.5 border border-white/10"></div>
+      </div>
+
+      <div class="flex-[2] flex flex-col gap-3 min-h-0">
+        <div class="panel-obsidian rounded-3xl p-4 flex flex-col min-h-0 flex-1">
+          <div class="text-[10px] uppercase tracking-[0.25em] text-zinc-500 font-semibold mb-2">Vault Ledger</div>
+          <div id="armoryLedger" class="flex-1 overflow-y-auto no-scrollbar space-y-2 pr-1"></div>
+        </div>
+        <div class="panel-obsidian rounded-3xl p-4">
+          <div class="text-[10px] uppercase tracking-[0.25em] text-zinc-500 font-semibold mb-2">Passive Income Breakdown</div>
+          <div class="space-y-1.5 text-[11px]">
+            <div class="flex items-center justify-between"><span class="text-zinc-400">Auto-Bellows levels</span><span id="breakBellows" class="font-mono-num text-zinc-200">Lv.0</span></div>
+            <div class="flex items-center justify-between"><span class="text-zinc-400">Armory pedestals</span><span id="breakPedestals" class="font-mono-num text-zinc-200">0 blades</span></div>
+            <div class="flex items-center justify-between"><span class="text-zinc-400">Merchant Guild multiplier</span><span id="breakGuild" class="font-mono-num text-emerald-400">x1.00</span></div>
+            <div class="flex items-center justify-between border-t border-white/10 pt-1.5"><span class="text-zinc-300 font-bold">Total vault yield</span><span id="breakTotal" class="font-mono-num text-emerald-300 font-bold">+0 G/s</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- ARENA ---------- -->
+    <section id="tabArena" class="hidden flex-1 gap-3 min-h-0">
+      <div class="flex-[3] panel-obsidian rounded-3xl p-5 flex flex-col min-h-0">
+        <div class="flex items-center justify-between gap-3">
+          <button id="prevBossBtn" class="p-2.5 rounded-xl bg-black/50 border border-white/10 text-zinc-300 hover:text-amber-300 active:scale-95">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <div class="text-center">
+            <div id="bossStageBadge" class="font-mono-num text-[10px] font-bold uppercase tracking-[0.25em] text-rose-400">BOSS 1/10</div>
+            <h3 id="bossNameDisplay" class="font-display text-2xl font-black text-zinc-100">Goblin Scavenger</h3>
+          </div>
+          <button id="nextBossBtn" class="p-2.5 rounded-xl bg-black/50 border border-white/10 text-zinc-300 hover:text-amber-300 active:scale-95">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+
+        <div class="flex-1 flex items-center justify-center relative min-h-0">
+          <div id="monsterVisualStage" class="relative w-56 h-56 flex items-center justify-center cursor-pointer active:scale-95 transition">
+            <div id="monsterSvgContainer" class="w-full h-full"></div>
+            <div id="slashEffectOverlay" class="hidden pointer-events-none absolute inset-0 flex items-center justify-center">
+              <svg viewBox="0 0 100 100" class="w-56 h-56 text-amber-300 drop-shadow-[0_0_14px_rgba(251,191,36,0.9)]"><path d="M12 85 Q50 45 88 15 Q55 55 12 85 Z" fill="currentColor"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="w-full">
+          <div class="flex justify-between font-mono-num text-xs font-bold mb-1.5">
+            <span class="text-rose-300">HP <span id="bossHpText">80 / 80</span></span>
+            <span class="text-amber-300">BOUNTY +<span id="bossRewardText2">35G</span></span>
+          </div>
+          <div class="w-full h-3 rounded-full bg-black/80 border border-white/10 overflow-hidden mb-3">
+            <div id="bossHpBar" class="h-full bg-gradient-to-r from-rose-600 to-amber-500 transition-all duration-150" style="width: 100%"></div>
+          </div>
+          <div class="grid grid-cols-12 gap-3">
+            <button id="attackBossBtn" class="col-span-8 py-3.5 rounded-2xl bg-gradient-to-b from-rose-600 to-rose-800 border border-rose-400/35 text-white font-black text-sm uppercase tracking-[0.14em] shadow-lg flex items-center justify-center gap-2 active:scale-[0.98] transition">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/></svg>
+              <span>STRIKE TARGET</span>
+            </button>
+            <button id="toggleAutoClashBtn" class="col-span-4 py-3.5 rounded-2xl bg-zinc-900 border border-white/10 text-zinc-300 font-bold text-[11px] uppercase tracking-[0.14em] flex items-center justify-center gap-2 active:scale-95 transition">
+              <span id="autoClashDot" class="w-2.5 h-2.5 rounded-full bg-zinc-600"></span>
+              <span>AUTO CLASH</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex-[2] flex flex-col gap-3 min-h-0">
+        <div class="panel-obsidian rounded-3xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <div class="text-[10px] uppercase tracking-[0.25em] text-zinc-500 font-semibold">Champion Blade</div>
+            <button id="cycleArenaSwordBtn" class="text-[10px] font-bold text-amber-400 hover:text-amber-300 uppercase tracking-widest">Cycle</button>
+          </div>
+          <div class="flex items-center gap-3">
+            <div id="arenaSwordIcon" class="w-20 h-20 shrink-0 flex items-center justify-center"></div>
+            <div class="min-w-0">
+              <div id="arenaSwordName" class="text-sm font-bold text-zinc-100 truncate">No Blade Equipped</div>
+              <div id="arenaSwordStats" class="font-mono-num text-[11px] text-zinc-400 mt-0.5">Forge a blade first</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-obsidian rounded-3xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <div class="text-[10px] uppercase tracking-[0.25em] text-zinc-500 font-semibold">Guild Contract</div>
+            <span id="bountyRewardBadge" class="font-mono-num text-sm font-bold text-emerald-400">+180G</span>
+          </div>
+          <div id="bountyDescText" class="text-sm font-bold text-zinc-200">Deliver a Tier 3+ Blade</div>
+          <button id="claimBountyBtn" class="mt-3 w-full py-2.5 rounded-xl bg-amber-500 text-zinc-950 font-black text-xs uppercase tracking-[0.14em] disabled:opacity-35 active:scale-95 transition">
+            Deliver Blade
+          </button>
+        </div>
+
+        <div class="panel-obsidian rounded-3xl p-4 flex flex-col min-h-0 flex-1">
+          <div class="text-[10px] uppercase tracking-[0.25em] text-zinc-500 font-semibold mb-2">Combat Log</div>
+          <div id="combatLog" class="flex-1 overflow-y-auto no-scrollbar space-y-1.5 pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- SHOP ---------- -->
+    <section id="tabShop" class="hidden flex-1 flex-col gap-3 min-h-0">
+      <div class="panel-obsidian rounded-3xl px-5 py-3 border border-amber-500/25 flex items-center justify-between">
+        <div>
+          <h2 class="font-display text-xl font-black text-amber-300 tracking-wider">BLACKSMITH GUILD SUPPLY</h2>
+          <p class="text-[11px] text-zinc-400">Acquire forging catalysts and permanent workshop upgrades</p>
+        </div>
+        <div class="text-right">
+          <div class="text-[10px] uppercase tracking-widest text-zinc-500 font-semibold">Treasury</div>
+          <div id="shopGoldDisplay" class="font-mono-num text-xl font-bold text-amber-300">160</div>
+        </div>
+      </div>
+
+      <div class="flex-1 grid grid-cols-12 gap-3 min-h-0">
+        <div class="col-span-5 panel-obsidian rounded-3xl p-4 flex flex-col min-h-0">
+          <div class="text-[10px] font-bold uppercase tracking-[0.25em] text-zinc-500 mb-3">Forging Catalysts</div>
+          <div id="shopConsumablesGrid" class="grid grid-cols-2 gap-3 overflow-y-auto no-scrollbar pr-1"></div>
+        </div>
+        <div class="col-span-7 panel-obsidian rounded-3xl p-4 flex flex-col min-h-0">
+          <div class="text-[10px] font-bold uppercase tracking-[0.25em] text-zinc-500 mb-3">Workshop Mastery</div>
+          <div id="shopUpgradesList" class="space-y-3 overflow-y-auto no-scrollbar pr-1"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ============ CODEX MODAL ============ -->
+<div id="codexModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-6">
+  <div class="w-full max-w-6xl h-[88vh] bg-[#111116] border border-white/15 rounded-3xl flex flex-col overflow-hidden shadow-2xl">
+    <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between bg-[#16161d]">
+      <div>
+        <h3 class="font-display text-xl font-black text-amber-300 tracking-wider">BLADE & ANOMALY CODEX</h3>
+        <p id="codexProgressText" class="font-mono-num text-xs text-zinc-400">Discovered 1 of 125 blades</p>
+      </div>
+      <button id="closeCodexBtn" aria-label="Close Codex" class="p-2.5 rounded-xl bg-zinc-800/90 text-zinc-300 hover:text-white active:scale-95">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="flex-1 overflow-y-auto no-scrollbar p-5 grid grid-cols-12 gap-6">
+      <div class="col-span-12 lg:col-span-3">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-extrabold uppercase tracking-[0.2em] text-fuchsia-300">Secret Anomaly Blades (8)</span>
+        </div>
+        <div class="text-[10px] text-zinc-500 mb-2">Ultra-Rare Forge Mutation</div>
+        <div id="secretCodexGrid" class="grid grid-cols-2 xl:grid-cols-2 gap-3"></div>
+      </div>
+      <div class="col-span-12 lg:col-span-9">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-extrabold uppercase tracking-[0.2em] text-amber-300">Masterwork Tiers (1 - 119)</span>
+          <span class="text-[10px] text-zinc-500">Standard Forging</span>
+        </div>
+        <div id="codexGrid" class="grid grid-cols-3 xl:grid-cols-6 gap-3"></div>
+      </div>
+    </div>
+    <div class="px-6 py-3 border-t border-white/10 bg-[#14141b] flex items-center justify-between">
+      <span class="text-[11px] text-zinc-400">Secret blades grant passive Arena &amp; Vault traits</span>
+      <button id="codexOpenSaveBtn" class="text-[11px] font-bold text-amber-400 hover:text-amber-300 underline">Backup Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SAVE MODAL ============ -->
+<div id="saveModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-6">
+  <div class="w-full max-w-3xl max-h-[90vh] bg-[#111116] border border-white/15 rounded-3xl flex flex-col overflow-hidden shadow-2xl">
+    <div class="px-5 py-3.5 border-b border-white/10 flex items-center justify-between bg-[#16161d]">
+      <div class="flex items-center gap-3">
+        <svg class="w-5 h-5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
+        <div>
+          <h3 class="font-display text-lg font-black text-zinc-100 tracking-wider">SAVE VAULT &amp; TRANSFER</h3>
+          <p class="text-[10px] text-zinc-400">Encoded Base64 JSON with FNV-1a integrity verification</p>
+        </div>
+      </div>
+      <button id="closeSaveModalBtn" aria-label="Close Save Modal" class="p-2.5 rounded-xl bg-zinc-800/90 text-zinc-300 hover:text-white active:scale-95">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="flex-1 overflow-y-auto no-scrollbar p-5 grid grid-cols-2 gap-4">
+      <div class="panel-obsidian rounded-2xl p-4 border border-white/10 flex flex-col">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Export Encoded Save</span>
+          <span id="exportChecksumBadge" class="font-mono-num text-[10px] text-zinc-400">Checksum: --</span>
+        </div>
+        <p class="text-[11px] text-zinc-400 mb-2">Copy this encoded string to back up your blades, Armory vault, and progress across devices.</p>
+        <textarea id="exportCodeOutput" readonly rows="6" class="w-full flex-1 rounded-xl bg-black/70 border border-white/10 p-3 font-mono-num text-[10px] text-emerald-300 leading-relaxed focus:outline-none resize-none select-all"></textarea>
+        <div class="grid grid-cols-2 gap-3 mt-3">
+          <button id="copySaveCodeBtn" class="py-2.5 px-3 rounded-xl bg-amber-500 text-zinc-950 font-extrabold text-xs flex items-center justify-center gap-2 active:scale-95 transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            <span id="copyBtnText">Copy Code</span>
+          </button>
+          <button id="downloadSaveFileBtn" class="py-2.5 px-3 rounded-xl bg-zinc-800 border border-white/10 text-zinc-200 font-bold text-xs flex items-center justify-center gap-2 active:scale-95 transition">
+            <svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            <span>Download File</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="panel-obsidian rounded-2xl p-4 border border-white/10 flex flex-col">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-sky-300">Import Encoded Save</span>
+          <span class="text-[10px] text-zinc-500">Accepts BF1:... or JSON</span>
+        </div>
+        <p class="text-[11px] text-zinc-400 mb-2">Paste an exported save string below to inspect and restore your save data.</p>
+        <textarea id="importCodeInput" rows="6" placeholder="Paste BF1:... encoded save string here..." class="w-full flex-1 rounded-xl bg-black/70 border border-white/10 p-3 font-mono-num text-[10px] text-zinc-200 placeholder-zinc-600 leading-relaxed focus:outline-none focus:border-sky-400/50 resize-none select-text"></textarea>
+        <div id="importPreviewBox" class="hidden mt-2 rounded-xl bg-black/60 border border-white/10 p-3 text-[11px]"></div>
+        <button id="applyImportSaveBtn" disabled class="mt-3 w-full py-3 px-3 rounded-xl bg-sky-500 text-zinc-950 font-extrabold text-xs flex items-center justify-center gap-2 disabled:opacity-35 active:scale-95 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          <span>Verify &amp; Restore Save</span>
+        </button>
+      </div>
+
+      <div class="col-span-2 rounded-2xl bg-rose-950/20 border border-rose-500/25 p-4 flex items-center justify-between gap-3">
+        <div>
+          <div class="text-sm font-bold text-rose-300">Wipe Local Save Data</div>
+          <div class="text-[11px] text-zinc-400">Resets all blades, gold, Armory slots and Codex progress</div>
+        </div>
+        <button id="resetProgressBtn" class="px-4 py-2.5 rounded-xl bg-rose-950/90 border border-rose-500/40 text-rose-200 font-bold text-xs shrink-0 active:scale-95">Reset Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/*__GAME_DATA__*/
+/*__GAME_LIB__*/
+</script>
+<script>
+/*__APP__*/
+</script>
+</body>
+</html>
