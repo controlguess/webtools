@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#090d16">
+<title>Workspace — Hand Sandbox</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090d16;color:#edf4ff}
+#world{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}
+#cameraFeed{position:fixed;width:2px;height:2px;opacity:.001;pointer-events:none;left:-10px;top:-10px}
+#hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:max(13px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.brand,.status,.panel{background:rgba(8,13,23,.76);border:1px solid rgba(151,181,226,.17);backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px);border-radius:14px}
+.brand{padding:10px 13px}.brand b{display:block;font-size:12px;letter-spacing:.16em}.brand small{display:block;color:#8498b9;font-size:10px;margin-top:3px}
+.status{padding:9px 11px;color:#9fb1ce;font-size:11px}.status strong{color:#76e8b9;font-weight:650}
+.bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.panel{pointer-events:auto;padding:11px 12px;max-width:min(560px,100%)}
+.controls{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+button,select{font:inherit;font-size:12px;color:#eaf2ff;background:#17243a;border:1px solid #334967;border-radius:10px;padding:9px 11px}
+button{cursor:pointer}button.primary{background:#d9e9ff;color:#101827;border:0;font-weight:700}
+button:disabled{opacity:.55}
+.hint{font-size:10px;color:#91a5c4;line-height:1.45;margin-top:8px}
+#readout{font-size:10px;color:#8fa5c8;text-align:right;line-height:1.5;text-shadow:0 1px 5px #000}
+#gate{position:fixed;inset:0;display:grid;place-items:center;padding:22px;background:rgba(4,8,15,.7);backdrop-filter:blur(8px);z-index:5}
+.card{width:min(430px,100%);background:#101a2a;border:1px solid #344967;border-radius:20px;padding:23px;box-shadow:0 24px 80px #0008}
+.card h1{font-size:22px;margin:0 0 8px}.card p{font-size:13px;color:#a5b6d0;line-height:1.55;margin:0 0 17px}
+.card button{width:100%;margin-top:8px;padding:12px}
+.hidden{display:none!important}
+@media(max-width:560px){.bottom{align-items:flex-end}.panel{max-width:calc(100% - 78px)}#readout{max-width:100px}.brand small{display:none}}
+</style>
+</head>
+<body>
+<div id="world"></div>
+<video id="cameraFeed" autoplay playsinline muted></video>
+<div id="hud">
+ <div class="top">
+  <div class="brand"><b>WORKSPACE <span style="color:#79caff">/</span> 00</b><small>EMPTY WORLD · HAND TRACKING TEST</small></div>
+  <div class="status">HANDS <strong id="handStatus">OFF</strong></div>
+ </div>
+ <div class="bottom">
+  <div class="panel">
+   <div class="controls">
+    <button class="primary" id="enableHands">Enable hands</button>
+    <button id="enableMotion">Enable motion</button>
+    <button id="resetView">Reset view</button>
+    <select id="quality" aria-label="Graphics quality"><option value="1">Graphics: High</option><option value="0.7">Graphics: Balanced</option></select>
+   </div>
+   <div class="hint">Phone: rotate the device to look around. Desktop: drag to look, WASD to move, right-click drag also looks. Hand tracking uses the camera and draws 3D-style articulated hands into the world.</div>
+  </div>
+  <div id="readout">WORLD: BASEPLATE<br>CAMERA: READY<br>INPUT: WAITING</div>
+ </div>
+</div>
+<div id="gate">
+ <div class="card">
+  <h1>Welcome to Workspace</h1>
+  <p>A clean, empty 3D baseplate to build on. Enable hand tracking to see your hands represented as articulated 3D skeletons. Camera permission is used locally for live tracking; this demo does not record or upload video.</p>
+  <button class="primary" id="begin">Enter workspace</button>
+  <button id="skip">Enter without hand tracking</button>
+ </div>
+</div>
+
+<script type="module">
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+import {FilesetResolver,HandLandmarker} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm";
+
+const mount=document.querySelector("#world"),video=document.querySelector("#cameraFeed");
+const handStatus=document.querySelector("#handStatus"),readout=document.querySelector("#readout");
+const gate=document.querySelector("#gate");
+let scene,camera,renderer,clock,tracker,stream,tracking=false;
+let yaw=0,pitch=-0.12,lookYaw=0,lookPitch=0;
+let lastT=-1,handRigs=[];
+const keys={};
+const isMobile=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+
+initScene();
+animate();
+
+function initScene(){
+ scene=new THREE.Scene();
+ scene.background=new THREE.Color(0x9bb8d4);
+ scene.fog=new THREE.Fog(0x9bb8d4,65,190);
+ camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.05,350);
+ camera.position.set(0,2.25,8);
+ renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));
+ renderer.setSize(innerWidth,innerHeight);
+ renderer.outputColorSpace=THREE.SRGBColorSpace;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;
+ renderer.toneMappingExposure=1.1;
+ mount.appendChild(renderer.domElement);
+ clock=new THREE.Clock();
+
+ scene.add(new THREE.HemisphereLight(0xe8f3ff,0x637080,2.0));
+ const sun=new THREE.DirectionalLight(0xffffff,2.3);sun.position.set(-12,22,8);scene.add(sun);
+
+ // Large, simple Roblox-style baseplate. The subtle grid is part of the floor, not an object.
+ const floor=new THREE.Mesh(
+  new THREE.PlaneGeometry(120,120),
+  new THREE.MeshStandardMaterial({color:0x718b79,roughness:1,metalness:0})
+ );
+ floor.rotation.x=-Math.PI/2;floor.position.y=-.04;scene.add(floor);
+ const grid=new THREE.GridHelper(120,120,0x526c5e,0x829888);
+ grid.position.y=-.025;grid.material.transparent=true;grid.material.opacity=.26;scene.add(grid);
+ // A thin perimeter gives the otherwise empty baseplate a readable boundary.
+ const edgeMat=new THREE.MeshBasicMaterial({color:0x9ab5a0});
+ const edge=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(120,.12,120)),edgeMat);
+ edge.position.y=-.04;scene.add(edge);
+
+ // Simple distant horizon; no props or gameplay objects.
+ const sky=new THREE.Mesh(new THREE.SphereGeometry(240,32,20),new THREE.MeshBasicMaterial({color:0x9bb8d4,side:THREE.BackSide}));
+ sky.position.y=20;scene.add(sky);
+
+ for(let i=0;i<2;i++)handRigs.push(makeHandRig());
+ window.addEventListener("resize",resize);
+ document.addEventListener("keydown",e=>{keys[e.code]=true;});
+ document.addEventListener("keyup",e=>{keys[e.code]=false;});
+ setupMouseLook();
+}
+
+function makeHandRig(){
+ const group=new THREE.Group();scene.add(group);
+ const jointGeo=new THREE.SphereGeometry(.045,10,8);
+ const jointMat=new THREE.MeshStandardMaterial({color:0x68e8ff,emissive:0x087b9c,emissiveIntensity:1.15,roughness:.35});
+ const boneMat=new THREE.MeshStandardMaterial({color:0x9defff,emissive:0x1689aa,emissiveIntensity:.75,roughness:.3});
+ const joints=[],bones=[];
+ for(let i=0;i<21;i++){const m=new THREE.Mesh(jointGeo,jointMat);group.add(m);joints.push(m);}
+ const pairs=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+ for(const [a,b] of pairs){const mesh=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,1,7),boneMat);group.add(mesh);bones.push({mesh,a,b});}
+ // Soft palm volume to make the landmarks read as a hand rather than disconnected sticks.
+ const palm=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),new THREE.MeshStandardMaterial({color:0x2bb8d8,transparent:true,opacity:.14,roughness:.4,metalness:.1}));
+ palm.scale.set(.28,.035,.35);group.add(palm);
+ return {group,joints,bones,palm,visible:false};
+}
+function setBone(mesh,a,b){
+ const start=new THREE.Vector3(a.x,a.y,a.z),end=new THREE.Vector3(b.x,b.y,b.z);
+ const delta=end.clone().sub(start),len=delta.length();
+ mesh.position.copy(start).add(end).multiplyScalar(.5);
+ mesh.scale.set(1,len,1);
+ mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());
+}
+function updateHandRig(rig,landmarks,index){
+ // Map camera image positions to a camera-relative 3D interaction plane.
+ // Landmark depth is used for forward/back movement, with a restrained scale for stability.
+ const handCenter=landmarks[9];
+ const forward=THREE.MathUtils.clamp((handCenter.z||0)*-3, -1.2, 1.2);
+ for(let i=0;i<21;i++){
+  const p=landmarks[i];
+  const x=(.5-p.x)*5.2;
+  const y=(.5-p.y)*3.5;
+  const z=forward+THREE.MathUtils.clamp((p.z||0)*-2.0,-.65,.65);
+  const v=new THREE.Vector3(x,y,z);
+  rig.joints[i].position.copy(v);
+ }
+ for(const b of rig.bones)setBone(b.mesh,rig.joints[b.a].position,rig.joints[b.b].position);
+ const palmCenter=rig.joints[9].position.clone().add(rig.joints[13].position).add(rig.joints[0].position).multiplyScalar(1/3);
+ rig.palm.position.copy(palmCenter);
+ const across=rig.joints[5].position.distanceTo(rig.joints[17].position);
+ const length=rig.joints[0].position.distanceTo(rig.joints[9].position);
+ rig.palm.scale.set(Math.max(.09,across*.62),.035,Math.max(.12,length*.48));
+ rig.visible=true;rig.group.visible=true;
+}
+function hideUnused(count){for(let i=count;i<handRigs.length;i++){handRigs[i].visible=false;handRigs[i].group.visible=false;}}
+async function initTracker(){
+ if(tracker)return;
+ const vision=await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+ tracker=await HandLandmarker.createFromOptions(vision,{
+  baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",delegate:"GPU"},
+  runningMode:"VIDEO",numHands:2,minHandDetectionConfidence:.55,minHandPresenceConfidence:.5,minTrackingConfidence:.5
+ });
+}
+async function startHands(){
+ const btn=document.querySelector("#enableHands");btn.disabled=true;btn.textContent="Loading…";
+ try{
+  await initTracker();
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}}});
+  video.srcObject=stream;await video.play();tracking=true;btn.textContent="Hands enabled";
+  handStatus.textContent="SEARCHING";readout.innerHTML="WORLD: BASEPLATE<br>CAMERA: ACTIVE<br>INPUT: HAND TRACKING";
+ }catch(e){btn.disabled=false;btn.textContent="Enable hands";handStatus.textContent="ERROR";readout.innerHTML="CAMERA ERROR<br>"+(e.message||"Permission unavailable");}
+}
+function updateTracking(){
+ if(!tracking||!tracker||video.readyState<2||video.currentTime===lastT)return;
+ lastT=video.currentTime;
+ const result=tracker.detectForVideo(video,performance.now());
+ const hands=result.landmarks||[];
+ hands.forEach((lm,i)=>updateHandRig(handRigs[i],lm,i));
+ hideUnused(hands.length);
+ handStatus.textContent=hands.length?`${hands.length} FOUND`:"SEARCHING";
+}
+async function enableMotion(){
+ try{
+  if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function"){
+   const permission=await DeviceOrientationEvent.requestPermission();
+   if(permission!=="granted")throw new Error("Motion permission was not granted.");
+  }
+  window.addEventListener("deviceorientation",e=>{
+   if(e.alpha==null)return;
+   const rad=Math.PI/180;
+   const beta=(e.beta||0)*rad,gamma=(e.gamma||0)*rad;
+   // Relative orientation around the initial pose is a lightweight look control.
+   if(!enableMotion.initialized){enableMotion.baseBeta=beta;enableMotion.baseGamma=gamma;enableMotion.initialized=true;}
+   lookYaw=THREE.MathUtils.clamp((gamma-enableMotion.baseGamma)*1.2,-1.35,1.35);
+   lookPitch=THREE.MathUtils.clamp(-(beta-enableMotion.baseBeta)*1.0,-.8,.8);
+  });
+  document.querySelector("#enableMotion").textContent="Motion enabled";
+ }catch(e){readout.innerHTML="MOTION PERMISSION<br>"+e.message;}
+}
+function setupMouseLook(){
+ let down=false,lastX=0,lastY=0;
+ renderer.domElement.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"){down=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);}});
+ renderer.domElement.addEventListener("pointerup",()=>down=false);
+ renderer.domElement.addEventListener("pointermove",e=>{if(!down)return;yaw-=(e.clientX-lastX)*.004;pitch=THREE.MathUtils.clamp(pitch-(e.clientY-lastY)*.004,-1.2,1.2);lastX=e.clientX;lastY=e.clientY;});
+}
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));}
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.04);
+ updateTracking();
+ if(!isMobile){
+  const speed=5*dt;
+  const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+  const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+  if(keys.KeyW||keys.ArrowUp)camera.position.addScaledVector(forward,speed);
+  if(keys.KeyS||keys.ArrowDown)camera.position.addScaledVector(forward,-speed);
+  if(keys.KeyA||keys.ArrowLeft)camera.position.addScaledVector(right,-speed);
+  if(keys.KeyD||keys.ArrowRight)camera.position.addScaledVector(right,speed);
+ }
+ const targetYaw=yaw+lookYaw;
+ const targetPitch=THREE.MathUtils.clamp(pitch+lookPitch,-1.25,1.25);
+ const dir=new THREE.Vector3(Math.sin(targetYaw)*Math.cos(targetPitch),Math.sin(targetPitch),-Math.cos(targetYaw)*Math.cos(targetPitch));
+ camera.lookAt(camera.position.clone().add(dir));
+ renderer.render(scene,camera);
+}
+document.querySelector("#begin").addEventListener("click",async()=>{gate.classList.add("hidden");await startHands();});
+document.querySelector("#skip").addEventListener("click",()=>gate.classList.add("hidden"));
+document.querySelector("#enableHands").addEventListener("click",startHands);
+document.querySelector("#enableMotion").addEventListener("click",enableMotion);
+document.querySelector("#resetView").addEventListener("click",()=>{camera.position.set(0,2.25,8);yaw=0;pitch=-.12;lookYaw=0;lookPitch=0;enableMotion.initialized=false;});
+document.querySelector("#quality").addEventListener("change",e=>{renderer.setPixelRatio(Math.min(devicePixelRatio*Number(e.target.value),1.8));});
+window.addEventListener("pagehide",()=>{if(stream)stream.getTracks().forEach(t=>t.stop());});
+</script>
+</body>
+</html>
